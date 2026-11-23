@@ -30,6 +30,16 @@
     *{box-sizing:border-box} body{margin:0;font-family:"Noto Sans TC",sans-serif;background:var(--bg);color:var(--text)}
     button,input,select,textarea{font:inherit}.hidden{display:none!important}
     .login-screen{min-height:100vh;display:grid;grid-template-columns:1.1fr .9fr;background:#111}
+    #salesModal .sale-picker-input-wrap{position:relative}
+    #salesModal .sale-picker-input-wrap::after{content:"";position:absolute;right:16px;top:50%;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+    #salesModal .sale-picker-query{padding-right:36px}
+    #salesModal .sale-picker-popup{margin-top:4px;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+    #salesModal .sale-picker-list{max-height:12rem;overflow-y:auto}
+    #salesModal .sale-picker-option,#salesModal .sale-picker-empty{padding:10px 14px;overflow-wrap:anywhere}
+    #salesModal .sale-picker-option{cursor:pointer}
+    #salesModal .sale-picker-option[aria-selected="true"]{font-weight:700}
+    #salesModal .sale-picker-option:hover,#salesModal .sale-picker-option[data-active]{background:#f6eaeb}
+    #salesModal .sale-picker-empty{color:var(--muted)}
     .login-visual{position:relative;overflow:hidden;background:linear-gradient(145deg,#121417,#20242a)}
     .login-visual:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 25% 20%,rgba(193,38,45,.34),transparent 38%),radial-gradient(circle at 75% 80%,rgba(255,255,255,.07),transparent 40%)}
     .brand-block{position:absolute;left:8%;bottom:10%;color:white;max-width:560px}.brand-mark{font-size:14px;letter-spacing:.35em;color:#f4b9bc;font-weight:700}
@@ -531,7 +541,13 @@
 
   <div id="salesModal" class="modal"><div class="modal-box employee-modal-box"><div class="modal-head"><h3 id="salesModalTitle" style="margin:0">新增銷售單</h3><button class="btn btn-light" onclick="closeSalesModal()">關閉</button></div><div class="modal-body"><div class="form-grid">
     <div class="sales-form-section">車輛與客戶</div>
-    <div class="field span-2"><label>庫存車輛 *</label><select id="saleVehicleId" onchange="onSalesVehicleChange()"></select></div><div class="field"><label>銷售狀態</label><select id="saleStatus" onchange="refreshSalesCalc()"><option>未收訂</option><option>已收訂</option><option>辦貸款</option><option>待交車</option><option>已完成</option><option>取消</option></select></div>
+    <div class="field span-2"><label for="saleVehicleQuery">庫存車輛 *</label>
+      <select id="saleVehicleId" onchange="onSalesVehicleChange()" hidden></select>
+      <div class="sale-picker-input-wrap"><input class="sale-picker-query" id="saleVehicleQuery" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="saleVehicleResults" aria-required="true" autocomplete="off" spellcheck="false" data-search-hint="輸入車牌搜尋" placeholder="請選擇庫存車輛"></div>
+      <div class="sale-picker-popup" id="saleVehiclePopup" hidden>
+        <div class="sale-picker-list" id="saleVehicleResults" role="listbox" aria-label="庫存車輛"></div>
+        <div class="sale-picker-empty" role="status" hidden>查無符合的庫存車輛</div>
+      </div></div><div class="field"><label>銷售狀態</label><select id="saleStatus" onchange="refreshSalesCalc()"><option>未收訂</option><option>已收訂</option><option>辦貸款</option><option>待交車</option><option>已完成</option><option>取消</option></select></div>
     <div class="field"><label>客戶姓名</label><input id="saleCustomerName"></div><div class="field"><label>客戶電話</label><input id="saleCustomerPhone"></div><div class="field"><label>客戶身分證</label><input id="saleCustomerId"></div>
     <div class="field"><label>客戶生日（民國）</label><div class="roc-date-group"><input id="saleCustomerBirthRocYear" type="number" min="1" max="200" placeholder="年"><span>年</span><select id="saleCustomerBirthMonth"></select><span>月</span><select id="saleCustomerBirthDay"></select><span>日</span></div><input id="saleCustomerBirth" type="hidden"></div><div class="field"><label>新車牌</label><input id="saleNewPlate"></div>
     <div class="field"><label>收訂日</label><input id="saleOrderDate" type="date"></div><div class="field"><label>撥款日</label><input id="saleFundingDate" type="date"></div><div class="field"><label>交車日</label><input id="saleDeliveryDate" type="date"></div>
@@ -543,7 +559,13 @@
     <div class="field"><label>前車收購</label><input id="salePreviousCarPurchase" type="number" min="0" oninput="refreshSalesCalc()"></div><div class="field span-2"><label>前車收購備註（年份／車型／顏色／車號）</label><input id="salePreviousCarNote" placeholder="例如：2019 Toyota Altis／白色／ABC-1234"></div>
     <div class="field"><label>累計實收金額</label><input id="saleReceivedAmount" type="number" min="0" step="1" oninput="previousCarAutoReceived=false;refreshSalesCalc()"><button type="button" class="btn btn-light" onclick="saleFillReceived()">已收齊／帶入銷售總價</button><small>新單不自動認列收款。空白＝尚未登錄；0＝尚未收款；手動輸入不會被其他欄位覆蓋。僅儲存成功後留下收款差額。</small><small id="saleInputHint" role="status" style="color:#b42318"></small></div><div class="field"><label>實收內已認列的前車收購價</label><input id="salePreviousCarReceived" type="number" min="0" step="1" oninput="refreshSalesCalc()"><small>已包含在累計實收內，不再加一次；部分收款請核對本欄。舊車變現另列外部款項。</small></div><div class="field"><label>本次收款／更正日期</label><input id="saleReceiptDate" type="date"></div><div class="field"><label>付款方式</label><select id="salePaymentMethod"><option>現金</option><option>匯款</option><option>貸款</option><option>混合付款</option><option>其他</option></select></div>
     <div class="sales-form-section">業務與佣金</div>
-    <div class="field"><label>業務 *</label><select id="saleEmployeeId" onchange="onSalesEmployeeChange()"></select></div><div class="field"><label>本台抽成比例（%）</label><input id="saleCommissionRate" type="number" min="0" max="100" step="0.1" oninput="refreshSalesCalc()"><small style="display:block;color:var(--muted);margin-top:6px">每台車獨立保存，可設定第一台 30%、其他車不同％。</small></div><div class="field"><label>稅金</label><select id="saleTaxAmount" onchange="refreshSalesCalc()"><option value="0">0</option><option value="7000">7,000</option><option value="12000">12,000</option></select></div>
+    <div class="field"><label for="saleEmployeeQuery">業務 *</label>
+      <select id="saleEmployeeId" onchange="onSalesEmployeeChange()" hidden></select>
+      <div class="sale-picker-input-wrap"><input class="sale-picker-query" id="saleEmployeeQuery" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="saleEmployeeResults" aria-required="true" autocomplete="off" spellcheck="false" data-search-hint="輸入姓名搜尋" placeholder="請選擇業務"></div>
+      <div class="sale-picker-popup" id="saleEmployeePopup" hidden>
+        <div class="sale-picker-list" id="saleEmployeeResults" role="listbox" aria-label="業務"></div>
+        <div class="sale-picker-empty" role="status" hidden>查無符合的業務人員</div>
+      </div></div><div class="field"><label>本台抽成比例（%）</label><input id="saleCommissionRate" type="number" min="0" max="100" step="0.1" oninput="refreshSalesCalc()"><small style="display:block;color:var(--muted);margin-top:6px">每台車獨立保存，可設定第一台 30%、其他車不同％。</small></div><div class="field"><label>稅金</label><select id="saleTaxAmount" onchange="refreshSalesCalc()"><option value="0">0</option><option value="7000">7,000</option><option value="12000">12,000</option></select></div>
     <div class="field"><label>競賽獎金</label><input id="saleContestBonus" type="number" min="0" step="1" oninput="refreshSalesCalc()"><small>公司分攤利潤（已扣本欄競賽獎金）：<b id="saleContestReference">—</b></small><small id="saleContestHelp">與車輛成本共用同一筆「競賽彩金」；不重複加入。</small><button type="button" id="saleContestCorrection" class="btn btn-light" onclick="saleContestCostCorrection()" style="display:none">至成本結算更正</button></div><div class="field"><label>固定成交獎金</label><input id="saleFixedBonus" type="number" min="0" oninput="refreshSalesCalc()"></div><div class="field"><label>特殊獎金</label><input id="saleSpecialBonus" type="number" min="0" oninput="refreshSalesCalc()"></div>
     <div class="field"><label>直屬主管</label><input id="saleManagerName" class="readonly-box" readonly></div><div class="field"><label>直屬分潤比例</label><input id="saleManagerCommissionRate" type="number" min="0" max="100" step="0.1" oninput="refreshSalesCalc()"></div><div class="field" style="display:none"><label>舊版外部介紹人（待核對）</label><input id="saleReferrerName" placeholder="例如：王先生／合作車商／員工姓名" oninput="refreshSalesCalc()"><small style="display:block;color:var(--muted);margin-top:6px">填入直屬主管姓名時，與直屬分潤合併為一筆；抽成基礎為業務獎金扣除前的公司持分利潤。其他姓名須人工確認收款對象。</small></div><div class="field" style="display:none"><label>舊版介紹人抽成比例</label><select id="saleReferrerCommissionRate" onchange="refreshSalesCalc()"></select></div><div class="field" style="display:none"><label>舊版介紹人抽成基礎</label><input id="saleReferrerProfitBase" class="readonly-box" readonly value="NT$0"></div><div class="field span-3"><label>備註</label><textarea id="saleNote" rows="3"></textarea></div>
     <div class="sales-auto-box"><div><small>總成本</small><b id="saleCalcCost">NT$0</b></div><div><small>整台總利潤</small><b id="saleCalcProfit">NT$0</b></div><div><small>公司持有比例</small><b id="saleCalcOwnershipRate">100%</b></div><div><small>公司分攤利潤</small><b id="saleCalcCompanyShareProfit">NT$0</b></div><div><small>同行應結算</small><b id="saleCalcPartnerSettlement">NT$0</b></div><div><small>稅金</small><b id="saleCalcTax">NT$0</b></div><div><small>實利潤（獎金基礎）</small><b id="saleCalcRealProfit">NT$0</b></div><div><small>業務獎金</small><b id="saleCalcCommission">NT$0</b></div><div><small>公司總毛利</small><b id="saleCalcCompanyGross">NT$0</b></div><div><small>直屬分潤</small><b id="saleCalcManagerCommission">NT$0</b></div><div style="display:none"><small>舊版外部介紹人抽成（待核對）</small><b id="saleCalcReferrerCommission">NT$0</b></div><div style="display:none"><small>公司銷售淨利</small><b id="saleCalcCompanyProfit">NT$0</b></div><div><small>應收餘額</small><b id="saleCalcBalance">NT$0</b></div></div>
@@ -2020,8 +2042,8 @@ try{const j=JSON.parse(localStorage.getItem('weiyuCostCorrectionCommitted')||'nu
     function filteredSalesList(){const q=(document.getElementById('salesSearch')?.value||'').trim().toLowerCase(),status=document.getElementById('salesStatusFilter')?.value||'',month=document.getElementById('salesMonthFilter')?.value||'';return salesRecords.map(normalizeSale).filter(r=>(!status||r.status===status)&&(!month||String(r.deliveryDate||r.orderDate||'').startsWith(month))&&(!q||[r.vehicle?.plate,r.vehicle?.brand,r.vehicle?.model,r.customerName,r.employee?.name].join(' ').toLowerCase().includes(q))).sort((a,b)=>String(b.orderDate||'').localeCompare(String(a.orderDate||'')))}
     function renderSales(){const body=document.getElementById('salesRows');if(!body)return;const list=filteredSalesList();body.innerHTML=list.map(r=>`<tr><td><input class="vehicle-check" type="checkbox" ${selectedSalesIds.has(r.id)?'checked':''} onchange="toggleSalesSelection('${r.id}',this.checked)"></td><td>${escapeHtml(r.orderDate||'－')}</td><td>${escapeHtml(r.fundingDate||'－')}</td><td>${escapeHtml(r.deliveryDate||'－')}</td><td>${escapeHtml(r.vehicle?.year||'－')}</td><td>${escapeHtml(r.vehicle?.brand||'－')}</td><td>${escapeHtml(r.vehicle?.model||'－')}</td><td><b>${escapeHtml(r.vehicle?.plate||'－')}</b></td><td>${escapeHtml(r.newPlate||'－')}</td><td>${escapeHtml(r.vehicle?.color||'－')}</td><td class="money">${money(r.salePrice)}</td><td class="money">${money(r.totalCost)}${r.jointVersion===2?`<div style="font-size:11px">公司投入 ${r.companyInput==null?'待核對':money(r.companyInput)}</div>`:''}</td><td class="money">${money(r.receivedAmount)}</td><td class="money ${r.profit>=0?'sales-positive':'sales-negative'}">${money(r.profit)}</td><td>${(r.companyOwnershipRate*100).toFixed(2).replace(/\.00$/,'')}%</td><td class="money ${r.companyShareProfit>=0?'sales-positive':'sales-negative'}">${money(r.companyShareProfit)}</td><td class="money">${r.partnerInvestment>0?money(r.partnerSettlement):'－'}${r.jointVersion===2?`<div style="font-size:11px">本金 ${money(r.partnerInvestment)}／利潤 ${money(r.partnerShareProfit)}<br>最終付款 ${r.partnerFinalPayment==null?'待核對':money(r.partnerFinalPayment)}</div>`:''}</td><td class="money">${money(r.taxAmount)}</td><td class="money ${r.realProfit>=0?'sales-positive':'sales-negative'}">${money(r.realProfit)}</td><td>${escapeHtml(r.employee?.name||'－')}</td><td>${Number(r.commissionRate||0)}%</td><td class="money sales-positive">${money(r.commission)}</td><td class="money ${r.companyGross>=0?'sales-positive':'sales-negative'}">${money(r.companyGross)}${r.jointVersion===2?'<div style="font-size:11px">拆帳前總毛利</div>':''}</td><td>${escapeHtml(r.manager?.name||'－')}</td><td class="money sales-positive">${r.manager?money(r.managerCommission):'－'}</td><td><span class="sales-status ${escapeHtml(r.status||'未收訂')}">${escapeHtml(r.status||'未收訂')}${r.settlementReview?'・待核對':''}</span></td><td class="sale-payroll-status" data-sale-id="${escapeHtml(r.id)}">${spStatusHtml(salesRecords.find(x=>x.id===r.id)||r)}</td><td><div class="action-group"><button class="btn btn-light btn-sm" onclick="previewSingleSaleReport('${r.id}')">預覽</button><button class="btn btn-light btn-sm" onclick="openSalesModal('${r.id}')">編輯</button><button class="btn btn-danger btn-sm" onclick="deleteSale('${r.id}')">刪除</button></div></td></tr>`).join('')||'<tr><td colspan="28" class="empty">尚無銷售資料，請點選「新增銷售單」。</td></tr>';renderSalesKpis(list);updateSalesSelectedCount()}
     function renderSalesKpis(list=salesRecords.map(normalizeSale)){const el=document.getElementById('salesKpis');if(!el)return;const sold=list.filter(r=>r.status==='已完成').length,sales=list.reduce((s,r)=>s+r.salePrice,0),received=list.reduce((s,r)=>s+r.receivedAmount,0),profit=list.reduce((s,r)=>s+r.profit,0),balance=list.reduce((s,r)=>s+Math.max(0,r.balance),0);el.innerHTML=`<div class="card sales-kpi"><small>銷售案件</small><strong>${list.length} 筆</strong></div><div class="card sales-kpi"><small>完成交車</small><strong>${sold} 台</strong></div><div class="card sales-kpi"><small>銷售總額</small><strong>${money(sales)}</strong></div><div class="card sales-kpi profit"><small>預估毛利</small><strong>${money(profit)}</strong></div><div class="card sales-kpi receivable"><small>待收餘額</small><strong>${money(balance)}</strong></div>`}
-    function renderSaleVehicleOptions(selected=''){const sel=document.getElementById('saleVehicleId');if(!sel)return;const list=vehicles.filter(v=>v.status!=='已售出'||v.id===selected);sel.innerHTML='<option value="">請選擇庫存車輛</option>'+list.map(v=>`<option value="${v.id}" ${v.id===selected?'selected':''}>${escapeHtml(v.plate)}｜${escapeHtml(v.brand)} ${escapeHtml(v.model)}｜成本 ${money(v.total||0)}</option>`).join('');if(selected)sel.value=selected}
-    function renderSaleEmployeeOptions(selected=''){const sel=document.getElementById('saleEmployeeId');if(!sel)return;const list=employees.filter(e=>e.status!=='離職');sel.innerHTML='<option value="">請選擇業務</option>'+list.map(e=>`<option value="${e.id}" ${e.id===selected?'selected':''}>${escapeHtml(e.name||'未命名')}｜${escapeHtml(e.title||'未設定職稱')}</option>`).join('');if(selected)sel.value=selected}
+    function renderSaleVehicleOptions(selected=''){const sel=document.getElementById('saleVehicleId');if(!sel)return;const list=vehicles.filter(v=>v.status!=='已售出'||v.id===selected);sel.innerHTML='<option value="">請選擇庫存車輛</option>'+list.map(v=>`<option value="${v.id}" ${v.id===selected?'selected':''} data-search-text="${escapeHtml(v.plate||'')}">${escapeHtml(v.plate)}｜${escapeHtml(v.brand)} ${escapeHtml(v.model)}｜成本 ${money(v.total||0)}</option>`).join('');if(selected)sel.value=selected}
+    function renderSaleEmployeeOptions(selected=''){const sel=document.getElementById('saleEmployeeId');if(!sel)return;const list=employees.filter(e=>e.status!=='離職');sel.innerHTML='<option value="">請選擇業務</option>'+list.map(e=>`<option value="${e.id}" ${e.id===selected?'selected':''} data-search-text="${escapeHtml(e.name||'未命名')}">${escapeHtml(e.name||'未命名')}｜${escapeHtml(e.title||'未設定職稱')}</option>`).join('');const original=saleEmployee(selected);if(original?.status==='離職'){const option=new Option(`${original.name||'未命名'}｜${original.title||'未設定職稱'}`,original.id);option.hidden=true;sel.add(option)}if(selected)sel.value=selected}
     function normalizeReferrerRates(){referrerRates=[...new Set((Array.isArray(referrerRates)?referrerRates:defaultReferrerRates).map(Number).filter(n=>Number.isFinite(n)&&n>=0&&n<=100))].sort((a,b)=>a-b);if(!referrerRates.length)referrerRates=[...defaultReferrerRates]}
     function persistReferrerRates(){normalizeReferrerRates();localStorage.setItem('weiyuReferrerRatesV1',JSON.stringify(referrerRates))}
     function renderReferrerRateOptions(selected){normalizeReferrerRates();const sel=document.getElementById('saleReferrerCommissionRate');if(!sel)return;const hasSelected=selected!==undefined&&selected!==null&&selected!=='',current=hasSelected?Number(selected):NaN,list=[...referrerRates];if(Number.isFinite(current)&&current>=0&&!list.includes(current))list.push(current);list.sort((a,b)=>a-b);sel.innerHTML=list.map(rate=>`<option value="${rate}">${rate}%</option>`).join('');const target=Number.isFinite(current)&&list.includes(current)?current:(list[0]??2);sel.value=String(target)}
@@ -2350,8 +2372,8 @@ try{const j=JSON.parse(localStorage.getItem('weiyuCostCorrectionCommitted')||'nu
       const modal=document.getElementById(id);
       if(!modal)return;
       editableModalObserver.observe(modal,{attributes:true,attributeFilter:['class']});
-      modal.addEventListener('input',()=>markModalDirty(modal),true);
-      modal.addEventListener('change',()=>markModalDirty(modal),true);
+      modal.addEventListener('input',event=>{if(!event.target.matches('.sale-picker-query'))markModalDirty(modal)},true);
+      modal.addEventListener('change',event=>{if(!event.target.matches('.sale-picker-query'))markModalDirty(modal)},true);
     });
 
     // 儲存或刪除按鈕完成原本流程時，不再跳出放棄資料提醒。
@@ -2389,6 +2411,7 @@ try{const j=JSON.parse(localStorage.getItem('weiyuCostCorrectionCommitted')||'nu
     // 禁止 ESC 直接關閉；頁面重新整理或關閉分頁時也提醒未儲存資料。
     document.addEventListener('keydown',event=>{
       if(event.key==='Escape'&&document.querySelector('.modal.open')){
+        if(event.target.matches('#salesModal .sale-picker-query[aria-expanded="true"]'))return;
         event.preventDefault();
         event.stopPropagation();
       }
@@ -3241,11 +3264,107 @@ function saleSyncContestField(){
  document.getElementById('saleContestCorrection').style.display=costExited(v)?'':'none';
  document.getElementById('saleContestHelp').textContent=costExited(v)?'已結算成本保留原值；請使用成本結算更正。':contestEntries(v).length>1?'存在多筆競賽成本，請至車輛成本逐筆處理。':'與車輛成本共用同一筆「競賽彩金」；不重複加入。';
 }
+function setupSalePicker(kind, normalize){
+ const select=document.getElementById('sale'+kind+'Id');
+ const input=document.getElementById('sale'+kind+'Query');
+ const popup=document.getElementById('sale'+kind+'Popup');
+ const list=document.getElementById('sale'+kind+'Results');
+ const empty=popup.querySelector('.sale-picker-empty');
+ let activeIndex=-1;
+
+ function setActive(index){
+  list.children[activeIndex]?.removeAttribute('data-active');
+  activeIndex=index;
+  const option=list.children[activeIndex];
+  if(option){
+   option.setAttribute('data-active','');
+   input.setAttribute('aria-activedescendant',option.id);
+   option.scrollIntoView({block:'nearest'});
+  }else input.removeAttribute('aria-activedescendant');
+ }
+ function render(){
+  setActive(-1);
+  const query=normalize(input.value);
+  const matches=Array.from(select.options).filter(option=>
+   option.value&&!option.hidden&&!option.disabled&&normalize(option.dataset.searchText).includes(query)
+  );
+  list.replaceChildren(...matches.map((option,index)=>{
+   const result=document.createElement('div');
+   result.id=list.id+'-'+index;
+   result.className='sale-picker-option';
+   result.dataset.value=option.value;
+   result.setAttribute('role','option');
+   result.setAttribute('aria-selected',String(option.selected));
+   result.textContent=option.text;
+   return result;
+  }));
+  empty.hidden=matches.length>0;
+  list.scrollTop=0;
+ }
+ function open(){
+  if(!popup.hidden)return;
+  input.value='';
+  input.placeholder=input.dataset.searchHint;
+  popup.hidden=false;
+  input.setAttribute('aria-expanded','true');
+  render();
+ }
+ function close(){
+  setActive(-1);
+  popup.hidden=true;
+  input.setAttribute('aria-expanded','false');
+  input.placeholder=select.options[0]?.text||'';
+  input.value=select.value?select.selectedOptions[0].text:'';
+ }
+ function choose(option){
+  const value=option.dataset.value;
+  if(select.value!==value){
+   select.value=value;
+   select.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  close();
+ }
+
+ input.addEventListener('focus',open);
+ input.addEventListener('click',open);
+ input.addEventListener('input',render);
+ input.addEventListener('blur',close);
+ list.addEventListener('mousedown',event=>{if(event.target.closest('[role="option"]'))event.preventDefault()});
+ list.addEventListener('click',event=>{
+  const option=event.target.closest('[role="option"]');
+  if(option)choose(option);
+ });
+ input.addEventListener('keydown',event=>{
+  if(event.isComposing||event.keyCode===229)return;
+  if(event.key==='ArrowDown'||event.key==='ArrowUp'){
+   event.preventDefault();
+   open();
+   const count=list.children.length;
+   if(!count)return;
+   const step=event.key==='ArrowDown'?1:-1;
+   setActive(activeIndex<0?(step===1?0:count-1):(activeIndex+step+count)%count);
+  }else if(!popup.hidden&&event.key==='Enter'){
+   event.preventDefault();
+   if(activeIndex>=0)choose(list.children[activeIndex]);
+  }else if(!popup.hidden&&event.key==='Escape'){
+   event.preventDefault();
+   close();
+  }else if(popup.hidden&&event.key.length===1&&!event.ctrlKey&&!event.metaKey&&!event.altKey){
+   open();
+  }
+ });
+ input.addEventListener('beforeinput',open);
+ input.addEventListener('compositionstart',open);
+ return close;
+}
+const resetSaleVehiclePicker=setupSalePicker('Vehicle',text=>text.toUpperCase().replace(/[\s\p{Dash_Punctuation}]/gu,''));
+const resetSaleEmployeePicker=setupSalePicker('Employee',text=>text.trim());
 const saleOpenBeforeFix=openSalesModal;
 openSalesModal=function(id=null){
  saleOpenBeforeFix(id);previousCarAutoReceived=false;
  const old=salesRecords.find(x=>x.id===id);document.getElementById('saleReceivedAmount').value=old?.receivedAmount??'';
  saleSyncContestField();refreshSalesCalc();
+ resetSaleVehiclePicker();resetSaleEmployeePicker();
 };
 document.getElementById('saleVehicleId').addEventListener('change',()=>{saleSyncContestField();refreshSalesCalc()});
 function saleFillReceived(){
