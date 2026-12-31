@@ -136,17 +136,6 @@
     .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:29}
     .sync-status{font-size:12px;color:var(--muted)}
 
-    .cost-date-controls{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:stretch}
-    .cost-date-controls .btn{white-space:nowrap}
-    .cost-date-controls .cost-date-calendar{position:absolute;top:0;right:0;width:3.5rem;height:100%;opacity:0;pointer-events:none}
-    .cost-date-controls .cost-date-calendar.is-visible{position:static;grid-column:1/-1;width:100%;height:auto;opacity:1;pointer-events:auto}
-    #costDate[aria-invalid="true"]{border-color:var(--brand)}
-    #costDateError{margin-top:4px;color:var(--brand)}
-    .roc-date-group{display:grid;grid-template-columns:minmax(74px,1fr) auto minmax(72px,1fr) auto minmax(72px,1fr) auto;gap:6px;align-items:center}
-    .roc-date-group input,.roc-date-group select{width:100%;min-width:0;padding:13px 10px;border:1px solid var(--line);border-radius:12px;background:#fff}
-    .roc-date-group span{color:var(--muted);font-size:13px}
-    @media screen and (max-width:480px){.roc-date-group{grid-template-columns:minmax(62px,1fr) auto minmax(62px,1fr) auto minmax(62px,1fr) auto;gap:4px}.roc-date-group input,.roc-date-group select{padding:11px 7px}}
-
     /* ===== 桌機版左側欄背景延伸修正：不變更既有功能 =====
        側欄本身仍維持 sticky 100vh，但由 .app 補上同色背景，
        當右側內容高度超過一個畫面時，左側下方不會出現空白。 */
@@ -231,7 +220,7 @@
   .form-grid,.detail-grid,.attendance-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .employee-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
   .form-grid>*,.detail-grid>*,.sales-auto-box>*,.payroll-calc-box>*,.accounting-breakdown>*,.grid-2>*,.accounting-month-grid>*,.brand-manager-grid>*,.late-item-row>*,.adjustment-item-row>*{min-width:0}
-  .field input,.field select,.field textarea,.roc-date-group input,.roc-date-group select{min-width:0;max-width:100%}
+  .field input,.field select,.field textarea{min-width:0;max-width:100%}
   .modal-body input,.modal-body select,.modal-body textarea{min-width:0;max-width:100%}
   .modal-body [style*="display:flex"]{flex-wrap:wrap;min-width:0}
   .field input[type=date],.field input[type=month]{display:block;min-inline-size:0}
@@ -315,7 +304,6 @@
  .modal-head,.modal-body,.modal-actions{padding:12px 14px}
  .modal-actions .btn{flex:1 1 100px}
  .report-preview-wrap{padding:8px}
- .roc-date-group{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr) auto}
  .yard-selector{padding:12px 14px;min-height:0;flex:0 1 auto;overflow:auto}
  .yard-selector label{overflow-wrap:anywhere;max-width:100%}
  .welcome-row,.detail-hero,.cost-vehicle-header{align-items:flex-start}
@@ -339,16 +327,63 @@
 </style>
 
 <style>
-.erp-date-control{display:inline-grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;position:relative;vertical-align:middle;min-width:0;width:min(100%,15rem)}
-.field>.erp-date-control{display:grid;width:100%}
-.erp-date-control>.erp-date-entry{width:100%;min-width:0}
-.erp-date-picker{white-space:nowrap;padding-inline:10px}
-.erp-date-control>.erp-date-native{position:absolute;top:0;right:0;width:3.25rem;height:100%;opacity:0;pointer-events:none}
-.erp-date-fallback>.erp-date-native{position:static;grid-column:1/-1;width:100%;height:auto;opacity:1;pointer-events:auto}
-.erp-date-error{grid-column:1/-1;color:var(--brand)}
+/* Let the calendar button move to a new line before the date text runs out of space. */
+.erp-date-control{
+  position:relative;
+  display:inline-flex;
+  flex-wrap:wrap;
+  align-items:stretch;
+  gap:6px;
+  width:min(100%,15rem);
+  min-width:0;
+  max-width:100%;
+  vertical-align:middle;
+}
+.field>.erp-date-control{display:flex;width:100%}
+.erp-date-control>.erp-date-entry{
+  flex:1 1 8.5em;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  min-height:44px;
+  padding:.7em .65em;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:#fff;
+}
+.erp-date-control>.erp-date-picker{
+  flex:none;
+  min-width:44px;
+  min-height:44px;
+  padding:.55em .65em;
+  white-space:nowrap;
+  color:var(--text);
+}
+.erp-date-control>.erp-date-entry:focus-visible,.erp-date-control>.erp-date-picker:focus-visible{
+  outline:2px solid var(--brand);
+  outline-offset:1px;
+}
+.erp-date-control>.erp-date-native{
+  position:absolute;
+  top:0;
+  right:0;
+  width:3.25rem;
+  height:100%;
+  opacity:0;
+  pointer-events:none;
+}
+.erp-date-fallback>.erp-date-native,.erp-date-control>.erp-date-native.is-visible{
+  position:static;
+  flex:1 1 100%;
+  width:100%;
+  height:auto;
+  opacity:1;
+  pointer-events:auto;
+}
+.erp-date-error{flex:1 1 100%;min-width:0;color:var(--brand);overflow-wrap:anywhere}
 .erp-date-error[hidden],.erp-date-picker[hidden]{display:none}
 .erp-date-entry[aria-invalid="true"]{border-color:var(--brand)}
-#commissionItemRows .erp-date-control{min-width:10.25rem}
+#commissionItemRows .erp-date-control,#ccEntries .erp-date-control{width:13rem;max-width:none}
 </style>
 </head>
 <body>
@@ -485,9 +520,9 @@
     <div class="field"><label>案件編號</label><input id="caseNo"></div><div class="field"><label>入庫日期</label><input id="stockDate" type="date"></div><div class="field"><label>來源</label><select id="source"></select></div><div class="field"><label>車商</label><input id="dealer" type="text" placeholder="直接輸入車商名稱"></div>
     <div class="field"><label>車牌</label><input id="plate" placeholder="例如 CAW-7551"></div><div class="field"><label>廠牌</label><select id="brand" onchange="updateModelOptions()"></select></div><div class="field"><label>車款</label><select id="model"></select></div>
     <div class="field"><label>出廠年份</label><input id="year" type="number" placeholder="2019"></div><div class="field"><label>顏色</label><input id="color" placeholder="白色"></div><div class="field"><label>排氣量（CC）</label><input id="displacement" type="number" min="0" placeholder="例如 1998"></div>
-    <div class="detail-section">前車主資料</div><div class="field"><label>前車主姓名</label><input id="previousOwnerName"></div><div class="field"><label>前車主身分證</label><input id="previousOwnerId"></div><div class="field"><label>前車主生日（民國）</label><div class="roc-date-group"><input id="previousOwnerBirthRocYear" type="number" min="1" max="200" placeholder="年"><span>年</span><select id="previousOwnerBirthMonth"></select><span>月</span><select id="previousOwnerBirthDay"></select><span>日</span></div><input id="previousOwnerBirth" type="hidden"></div>
-    <div class="detail-section">中途車主資料</div><div class="field"><label>車主姓名</label><input id="intermediateOwnerName"></div><div class="field"><label>車主身分證</label><input id="intermediateOwnerId"></div><div class="field"><label>車主生日（民國）</label><div class="roc-date-group"><input id="intermediateOwnerBirthRocYear" type="number" min="1" max="200" placeholder="年"><span>年</span><select id="intermediateOwnerBirthMonth"></select><span>月</span><select id="intermediateOwnerBirthDay"></select><span>日</span></div><input id="intermediateOwnerBirth" type="hidden"></div>
-    <div class="detail-section">新車主／出庫資料</div><div class="field"><label>交車日期</label><input id="deliveryDate" type="date" onchange="autoSoldStatus()"></div><div class="field"><label>新車主姓名</label><input id="newOwnerName" oninput="autoSoldStatus()"></div><div class="field"><label>新車主電話</label><input id="newOwnerPhone"></div><div class="field"><label>新車主身分證</label><input id="newOwnerId"></div><div class="field"><label>新車主生日（民國）</label><div class="roc-date-group"><input id="newOwnerBirthRocYear" type="number" min="1" max="200" placeholder="年"><span>年</span><select id="newOwnerBirthMonth"></select><span>月</span><select id="newOwnerBirthDay"></select><span>日</span></div><input id="newOwnerBirth" type="hidden"></div><div class="field"><label>狀態</label><select id="vehicleStatus"><option>盤整中</option><option>銷售中</option><option>已售出</option></select></div>
+    <div class="detail-section">前車主資料</div><div class="field"><label>前車主姓名</label><input id="previousOwnerName"></div><div class="field"><label>前車主身分證</label><input id="previousOwnerId"></div><div class="field"><label>前車主生日（民國）</label><input id="previousOwnerBirth" type="date" data-roc-date></div>
+    <div class="detail-section">中途車主資料</div><div class="field"><label>車主姓名</label><input id="intermediateOwnerName"></div><div class="field"><label>車主身分證</label><input id="intermediateOwnerId"></div><div class="field"><label>車主生日（民國）</label><input id="intermediateOwnerBirth" type="date" data-roc-date></div>
+    <div class="detail-section">新車主／出庫資料</div><div class="field"><label>交車日期</label><input id="deliveryDate" type="date" onchange="autoSoldStatus()"></div><div class="field"><label>新車主姓名</label><input id="newOwnerName" oninput="autoSoldStatus()"></div><div class="field"><label>新車主電話</label><input id="newOwnerPhone"></div><div class="field"><label>新車主身分證</label><input id="newOwnerId"></div><div class="field"><label>新車主生日（民國）</label><input id="newOwnerBirth" type="date" data-roc-date></div><div class="field"><label>狀態</label><select id="vehicleStatus"><option>盤整中</option><option>銷售中</option><option>已售出</option></select></div>
     <div class="detail-section">車輛成本</div>
     <div class="field"><label>進價</label><input id="purchasePrice" type="number" placeholder="0" oninput="updateTotalPreview();updateJointInvestmentPreview()"></div>
     <div class="field"><label>做成本</label><input id="preparationCost" type="number" value="0" min="0" placeholder="0" oninput="updateTotalPreview()"></div>
@@ -527,7 +562,7 @@
 
   <div id="employeeModal" class="modal"><div class="modal-box employee-modal-box"><div class="modal-head"><h3 id="employeeModalTitle" style="margin:0">新增員工</h3><button class="btn btn-light" onclick="closeEmployeeModal()">關閉</button></div><div class="modal-body">
     <div class="employee-tabs"><button class="employee-tab active" onclick="switchEmployeeTab('basic',this)">基本身分</button><button class="employee-tab" onclick="switchEmployeeTab('contact',this)">聯絡與緊急通報</button><button class="employee-tab" onclick="switchEmployeeTab('job',this)">職務資料</button><button class="employee-tab" onclick="switchEmployeeTab('salary',this)">薪資與投保</button></div>
-    <div id="employeePaneBasic" class="employee-pane active"><div class="form-grid"><div class="field"><label>真實姓名 *</label><input id="empName"></div><div class="field"><label>身分證字號／護照號碼 *</label><input id="empIdNumber"></div><div class="field"><label>出生年月日（民國） *</label><div class="roc-date-group"><input id="empBirthDateRocYear" type="number" min="1" max="200" placeholder="年"><span>年</span><select id="empBirthDateMonth"></select><span>月</span><select id="empBirthDateDay"></select><span>日</span></div><input id="empBirthDate" type="hidden"></div><div class="field"><label>性別</label><select id="empGender"><option value="">請選擇</option><option>女性</option><option>男性</option></select></div></div></div>
+    <div id="employeePaneBasic" class="employee-pane active"><div class="form-grid"><div class="field"><label>真實姓名 *</label><input id="empName"></div><div class="field"><label>身分證字號／護照號碼 *</label><input id="empIdNumber"></div><div class="field"><label>出生年月日（民國） *</label><input id="empBirthDate" type="date" data-roc-date></div><div class="field"><label>性別</label><select id="empGender"><option value="">請選擇</option><option>女性</option><option>男性</option></select></div></div></div>
     <div id="employeePaneContact" class="employee-pane"><div class="form-grid"><div class="field"><label>手機號碼</label><input id="empMobile"></div><div class="field"><label>市話</label><input id="empPhone"></div><div class="field"><label>個人電子信箱</label><input id="empEmail" type="email"></div><div class="field"><label>緊急聯絡人姓名</label><input id="empEmergencyName"></div><div class="field"><label>關係</label><input id="empEmergencyRelation"></div><div class="field"><label>緊急聯絡電話</label><input id="empEmergencyPhone"></div><div class="field span-3"><label class="consent-check"><input id="empEmergencyConsent" type="checkbox">已確認緊急聯絡人同意提供其姓名、關係與電話供緊急通報使用</label></div><div class="field span-3"><label>通訊地址</label><input id="empMailingAddress"></div><div class="field span-3"><label>戶籍地址</label><input id="empRegisteredAddress"></div></div></div>
     <div id="employeePaneJob" class="employee-pane"><div class="form-grid"><div class="field"><label>到職日 *</label><input id="empHireDate" type="date"></div><div class="field"><label>離職日</label><input id="empTerminationDate" type="date"></div><div class="field"><label>在職狀態</label><select id="empStatus"><option>在職</option><option>留職停薪</option><option>離職</option></select></div><div class="field"><label>職稱</label><select id="empTitle"><option value="">請選擇</option></select></div><div class="field"><label>工作性質</label><select id="empWorkType"><option>全職</option><option>兼職</option><option>實習</option></select></div><div class="field"><label>直屬主管</label><select id="empManagerId"><option value="">無直屬主管／請選擇</option></select></div></div></div>
     <div id="employeePaneSalary" class="employee-pane"><div class="form-grid"><div class="subsection-title">銀行帳戶</div><div class="field"><label>銀行代碼</label><input id="empBankCode"></div><div class="field"><label>分行代碼</label><input id="empBranchCode"></div><div class="field"><label>戶名</label><input id="empBankHolder"></div><div class="field span-2"><label>銀行帳號</label><input id="empBankAccount"></div><div class="subsection-title">投保級距</div><div class="field"><label>勞保投保薪資</label><input id="empLaborInsurance" type="number" min="0"></div><div class="field"><label>健保投保薪資</label><input id="empHealthInsurance" type="number" min="0"></div><div class="field"><label>勞退提繳工資</label><input id="empPensionSalary" type="number" min="0"></div><div class="field"><label>勞退自提比例（%）</label><input id="empPensionSelfRate" type="number" min="0" max="6" step="1"></div><div class="subsection-title">薪資結構</div><div class="field"><label>本薪</label><input id="empBaseSalary" type="number" min="0"></div><div class="field"><label>職務津貼</label><input id="empPositionAllowance" type="number" min="0"></div><div class="field"><label>全勤獎金</label><input id="empAttendanceBonus" type="number" min="0"></div><div class="field"><label>其他經常性給與</label><input id="empOtherAllowance" type="number" min="0"></div><div class="field"><label>預設銷售毛利抽成比例（%）</label><input id="empSalesCommissionRate" type="number" min="0" max="100" step="0.1" value="30"></div><div class="field"><label>此員工擔任主管時的直屬分潤比例（%）</label><input id="empManagerCommissionRate" type="number" min="0" max="100" step="0.1" value="10"><small style="display:block;color:var(--muted);margin-top:6px">該員工為直屬主管時，依部屬的實利潤扣除業務獎金後計算；只影響新結算。</small></div></div></div>
@@ -540,12 +575,12 @@
     <div class="field"><label>所屬車輛</label><select id="costModalVehicle"></select></div>
     <div class="field">
       <label for="costDate">日期</label>
-      <div class="cost-date-controls">
-        <input id="costDate" type="text" inputmode="numeric" placeholder="YYYY-MM-DD" autocomplete="off" spellcheck="false" aria-describedby="costDateError">
-        <button id="costDatePickerButton" class="btn btn-light" type="button" aria-label="用日曆選日期" aria-controls="costDateCalendar">日曆</button>
-        <input id="costDateCalendar" class="cost-date-calendar" type="date" tabindex="-1" aria-label="日曆日期" aria-hidden="true">
+      <div class="erp-date-control">
+        <input id="costDate" class="erp-date-entry" type="text" inputmode="numeric" placeholder="YYYY-MM-DD" autocomplete="off" spellcheck="false" aria-describedby="costDateError">
+        <button id="costDatePickerButton" class="btn btn-light erp-date-picker" type="button" aria-label="用日曆選日期" aria-controls="costDateCalendar">日曆</button>
+        <input id="costDateCalendar" class="erp-date-native" type="date" tabindex="-1" aria-label="日曆日期" aria-hidden="true">
       </div>
-      <small id="costDateError" role="alert" hidden></small>
+      <small id="costDateError" class="erp-date-error" role="alert" hidden></small>
     </div>
     <div class="field"><label>成本項目</label><input id="costCategory" list="costCategoryList" placeholder="可選擇或直接輸入新項目"><datalist id="costCategoryList"></datalist></div>
     <div class="field"><label>內容／廠商</label><input id="costVendor" placeholder="例如：監理站、保養廠"></div>
@@ -576,11 +611,7 @@
         <div class="sale-picker-empty" role="status" hidden>查無符合的庫存車輛</div>
       </div></div><div class="field"><label>銷售狀態</label><select id="saleStatus" onchange="refreshSalesCalc()"><option>未收訂</option><option>已收訂</option><option>辦貸款</option><option>待交車</option><option>已完成</option><option>取消</option></select></div>
     <div class="field"><label>客戶姓名</label><input id="saleCustomerName"></div><div class="field"><label>客戶電話</label><input id="saleCustomerPhone"></div><div class="field"><label>客戶身分證</label><input id="saleCustomerId"></div>
-    <div class="field"><label for="saleCustomerBirthRocYear">客戶生日（民國）</label><div class="roc-date-group">
-      <input id="saleCustomerBirthRocYear" type="text" inputmode="numeric" autocomplete="off" placeholder="年" aria-label="民國年"><span>年</span>
-      <input id="saleCustomerBirthMonth" type="text" inputmode="numeric" autocomplete="off" list="saleCustomerBirthMonths" placeholder="月" aria-label="生日月份"><span>月</span>
-      <input id="saleCustomerBirthDay" type="text" inputmode="numeric" autocomplete="off" list="saleCustomerBirthDays" placeholder="日" aria-label="生日日期"><span>日</span>
-    </div><datalist id="saleCustomerBirthMonths"></datalist><datalist id="saleCustomerBirthDays"></datalist><input id="saleCustomerBirth" type="hidden"></div><div class="field"><label>新車牌</label><input id="saleNewPlate"></div>
+    <div class="field"><label for="saleCustomerBirth">客戶生日（民國）</label><input id="saleCustomerBirth" type="date" data-roc-date min="1912-01-01" max="2111-12-31"></div><div class="field"><label>新車牌</label><input id="saleNewPlate"></div>
     <div class="field"><label>收訂日</label><input id="saleOrderDate" type="date"></div><div class="field"><label>撥款日</label><input id="saleFundingDate" type="date"></div><div class="field"><label>交車日</label><input id="saleDeliveryDate" type="date"></div>
     <div class="sales-form-section">售價與收款</div>
     <div class="sales-formula-note"><b>銷售總價公式：</b>訂金＋補定合計＋銀撥＋尾款－超貸找錢－前車結清＋前車收購。補定可依實際需要新增多筆。</div>
@@ -1072,33 +1103,36 @@ try{const j=JSON.parse(localStorage.getItem('weiyuCostCorrectionCommitted')||'nu
       }
     }
 
-    function initRocBirthSelectors(prefix){
-      const month=document.getElementById(prefix+'Month'),day=document.getElementById(prefix+'Day');
-      if(!month||!day)return;
-      for(const [field,count,placeholder] of [[month,12,'月'],[day,31,'日']]){
-        const target=field.list||field;
-        const emptyOption=field.list?'':`<option value="">${placeholder}</option>`;
-        target.innerHTML=emptyOption+Array.from({length:count},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
-      }
+    function normalizeErpDate(value,monthOnly=false,roc=false){
+      let text=value.trim().normalize('NFKC');
+      if(!text)return '';
+      if(monthOnly)text=text.replace(/^(\d{4})(\d{2})$/,'$1-$2');
+      else if(roc)text=text.replace(/^(\d{1,4})(\d{2})(\d{2})$/,'$1-$2-$3');
+      else if(/^\d{8}$/.test(text))return normalizeCostDate(text);
+      const parts=(monthOnly?/^(\d{4,})[-/](\d{1,2})$/:/^(\d+)([-/])(\d{1,2})\2(\d{1,2})$/).exec(text);
+      if(!parts||(!roc&&parts[1].length<4))return null;
+      const typedYear=Number(parts[1]);
+      const year=roc&&parts[1].length<4?typedYear+1911:typedYear;
+      const month=Number(parts[monthOnly?2:3]),day=monthOnly?1:Number(parts[4]);
+      const date=new Date(0);
+      date.setUTCFullYear(year,month-1,day);
+      if(typedYear<1||date.getUTCFullYear()!==year||date.getUTCMonth()+1!==month||date.getUTCDate()!==day)return null;
+      const iso=String(year).padStart(4,'0')+'-'+String(month).padStart(2,'0');
+      return monthOnly?iso:iso+'-'+String(day).padStart(2,'0');
     }
-    function rocPartsToIso(prefix){
-      const fields=['RocYear','Month','Day'].map(part=>document.getElementById(prefix+part));
-      const values=fields.map(field=>field?.value.trim().normalize('NFKC')||'');
-      const [y,m,d]=values.map(Number);
-      const typedFields=fields[0]?.type==='text';
-      if(typedFields&&(values.some(value=>value&&!/^\d+$/.test(value))||y>200))return null;
-      if(!y&&!m&&!d)return typedFields&&values.some(Boolean)?null:'';
-      if(!y||!m||!d)return null;
-      const ad=y+1911,date=new Date(ad,m-1,d);
-      if(date.getFullYear()!==ad||date.getMonth()!==m-1||date.getDate()!==d)return null;
-      return `${ad}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    function readRocBirthDate(id){
+      const editor=document.getElementById(id+'Entry'),calendar=document.getElementById(id);
+      if(!editor)return calendar.value;
+      const value=normalizeErpDate(editor.value,false,true);
+      if(value&&((calendar.min&&value<calendar.min)||(calendar.max&&value>calendar.max)))return null;
+      return value;
     }
-    function setRocBirthFields(prefix,iso=''){
-      const y=document.getElementById(prefix+'RocYear'),m=document.getElementById(prefix+'Month'),d=document.getElementById(prefix+'Day'),hidden=document.getElementById(prefix.replace(/RocYear$/,'') );
-      if(!y||!m||!d)return;
-      if(!iso){y.value='';m.value='';d.value='';if(hidden)hidden.value='';return}
-      const parts=String(iso).slice(0,10).split('-').map(Number);
-      if(parts.length===3&&parts[0]){y.value=parts[0]-1911;m.value=parts[1];d.value=parts[2];if(hidden)hidden.value=String(iso).slice(0,10)}
+    function setRocBirthDate(id,value=''){
+      const calendar=document.getElementById(id),date=String(value).slice(0,10);
+      const iso=normalizeErpDate(date);
+      calendar.value=iso??'';
+      const editor=document.getElementById(id+'Entry');
+      if(iso===null&&editor)editor.value=date;
     }
     function formatRocDate(iso){
       if(!iso)return '－';
@@ -1106,12 +1140,6 @@ try{const j=JSON.parse(localStorage.getItem('weiyuCostCorrectionCommitted')||'nu
       if(parts.length!==3||!parts[0])return String(iso);
       return `民國 ${parts[0]-1911} 年 ${parts[1]} 月 ${parts[2]} 日`;
     }
-    initRocBirthSelectors('previousOwnerBirth');
-    initRocBirthSelectors('intermediateOwnerBirth');
-    initRocBirthSelectors('newOwnerBirth');
-    initRocBirthSelectors('empBirthDate');
-    initRocBirthSelectors('saleCustomerBirth');
-
     function nextCaseNo(){const d=new Date(),roc=d.getFullYear()-1911,prefix=String(roc)+String(d.getMonth()+1).padStart(2,'0');const nums=vehicles.map(v=>String(v.caseNo||'')).filter(x=>x.startsWith(prefix)).map(x=>Number(x.slice(-3))||0);return prefix+String(Math.max(0,...nums)+1).padStart(3,'0')}
     function persistBrandModels(){localStorage.setItem('vehicleBrandModels',JSON.stringify(brandModels))}
     function initBrandOptions(selected=''){const sel=document.getElementById('brand');if(!sel)return;sel.innerHTML='<option value="">請選擇廠牌</option>'+Object.keys(brandModels).sort((a,b)=>a.localeCompare(b,'zh-Hant')).map(b=>`<option ${b===selected?'selected':''}>${escapeHtml(b)}</option>`).join('');if(selected)sel.value=selected;updateModelOptions()}
@@ -1135,7 +1163,7 @@ try{const j=JSON.parse(localStorage.getItem('weiyuCostCorrectionCommitted')||'nu
     function addVehicleSource(){const input=document.getElementById('newVehicleSource'),name=input.value.trim();if(!name)return alert('請輸入車輛來源名稱。');if(vehicleSources.includes(name))return alert('此車輛來源已存在。');vehicleSources.push(name);vehicleSources.sort((a,b)=>a.localeCompare(b,'zh-Hant'));input.value='';persistVehicleSources();renderVehicleSourceManager();refreshVehicleSourceOptions()}
     function renameVehicleSource(encoded){const oldName=decodeURIComponent(encoded),newName=prompt('請輸入新的車輛來源名稱：',oldName)?.trim();if(!newName||newName===oldName)return;if(vehicleSources.includes(newName))return alert('此車輛來源已存在。');vehicleSources=vehicleSources.map(s=>s===oldName?newName:s);vehicles.forEach(v=>{if(v.source===oldName)v.source=newName});inventoryRecords.forEach(r=>{if(r.source===oldName)r.source=newName});persistVehicleSources();persistVehicles();persistInventory();renderVehicleSourceManager();refreshVehicleSourceOptions();renderVehicles();renderInventoryRecords()}
     function deleteVehicleSource(encoded){const name=decodeURIComponent(encoded);if(!confirm(`確定從選單刪除車輛來源「${name}」嗎？\n既有車籍與盤調紀錄中的來源資料會保留。`))return;vehicleSources=vehicleSources.filter(s=>s!==name);persistVehicleSources();renderVehicleSourceManager();refreshVehicleSourceOptions()}
-    function clearVehicleForm(){['plate','year','color','displacement','dealer','previousOwnerName','previousOwnerId','previousOwnerBirth','intermediateOwnerName','intermediateOwnerId','intermediateOwnerBirth','deliveryDate','newOwnerName','newOwnerPhone','newOwnerId','newOwnerBirth','purchasePrice','jointPartnerName','companyInvestment','partnerInvestment','transferTaxInsurance','bodyPaint','repair','modification','fuel','detailing','otherCost','certificationFee','referralCommission','assistantBonus','contestBonus','educationFund','preparationCost','note','vehicleRecord'].forEach(id=>document.getElementById(id).value='');setRocBirthFields('previousOwnerBirth','');setRocBirthFields('intermediateOwnerBirth','');setRocBirthFields('newOwnerBirth','');renderVehicleSourceOptions('source','車商收購');document.getElementById('vehicleOwnershipType').value='自有';document.getElementById('companyOwnershipPreview').value='100%';document.getElementById('overhead').value=10000;document.getElementById('purchaseBonus').value=2000;document.getElementById('preparationCost').value=0;document.getElementById('vehicleStatus').value='盤整中';initBrandOptions();updateTotalPreview()}
+    function clearVehicleForm(){['plate','year','color','displacement','dealer','previousOwnerName','previousOwnerId','previousOwnerBirth','intermediateOwnerName','intermediateOwnerId','intermediateOwnerBirth','deliveryDate','newOwnerName','newOwnerPhone','newOwnerId','newOwnerBirth','purchasePrice','jointPartnerName','companyInvestment','partnerInvestment','transferTaxInsurance','bodyPaint','repair','modification','fuel','detailing','otherCost','certificationFee','referralCommission','assistantBonus','contestBonus','educationFund','preparationCost','note','vehicleRecord'].forEach(id=>document.getElementById(id).value='');renderVehicleSourceOptions('source','車商收購');document.getElementById('vehicleOwnershipType').value='自有';document.getElementById('companyOwnershipPreview').value='100%';document.getElementById('overhead').value=10000;document.getElementById('purchaseBonus').value=2000;document.getElementById('preparationCost').value=0;document.getElementById('vehicleStatus').value='盤整中';initBrandOptions();updateTotalPreview()}
     function openVehicleModal(){editingVehicleId=null;clearVehicleForm();document.getElementById('vehicleModalTitle').textContent='新增車輛';document.getElementById('caseNo').value=nextCaseNo();document.getElementById('stockDate').valueAsDate=new Date();document.getElementById('vehicleModal').classList.add('open')}
     function closeVehicleModal(){document.getElementById('vehicleModal').classList.remove('open')}
     function updateTotalPreview(){const ids=['purchasePrice','transferTaxInsurance','bodyPaint','repair','modification','fuel','detailing','otherCost','certificationFee','referralCommission','assistantBonus','contestBonus','educationFund','overhead','purchaseBonus','preparationCost'];const t=ids.reduce((sum,id)=>sum+Number(document.getElementById(id)?.value||0),0);document.getElementById('totalCostPreview').value=money(t)}
@@ -1145,9 +1173,9 @@ try{const j=JSON.parse(localStorage.getItem('weiyuCostCorrectionCommitted')||'nu
     function validateJointCapital(showError=true){const read=id=>{const el=document.getElementById(id);return el?.validity?.badInput?'NaN':String(el?.value??'').trim()},cRaw=read('companyInvestment'),pRaw=read('partnerInvestment'),c=Number(cRaw),p=Number(pRaw),purchase=Number(read('purchasePrice'));let message='';if(cRaw===''||pRaw==='')message='請填寫公司與同行出資本金；沒有出資請明確輸入 0。';else if(!Number.isSafeInteger(c)||!Number.isSafeInteger(p)||c<0||p<0)message='公司與同行出資本金須為非負整數，不可輸入負數或小數。';else if(c===0&&p===0)message='公司與同行出資本金至少一方須大於 0。';else if(!Number.isSafeInteger(purchase)||purchase<=0||!Number.isSafeInteger(c+p)||c+p!==purchase)message='合資本金合計必須精確等於車輛進價（非負整元）。\n例如進價 500,000：公司 0＋同行 500,000，或各出資 250,000。';if(message){if(showError)alert(message);return false}return true}
     function updateJointInvestmentPreview(){const type=document.getElementById('vehicleOwnershipType')?.value||'自有',purchase=Number(document.getElementById('purchasePrice')?.value||0),companyEl=document.getElementById('companyInvestment'),partnerEl=document.getElementById('partnerInvestment'),partnerNameEl=document.getElementById('jointPartnerName'),preview=document.getElementById('companyOwnershipPreview');if(type==='自有'){if(companyEl)companyEl.value=purchase||0;if(partnerEl)partnerEl.value=0;if(partnerNameEl)partnerNameEl.value='';if(preview)preview.value='100%';return}if(preview)preview.value=vehicleCapitalRate({ownershipType:type,companyInvestment:companyEl?.value,partnerInvestment:partnerEl?.value})}
     function autoSoldStatus(){if(document.getElementById('deliveryDate').value||document.getElementById('newOwnerName').value.trim())document.getElementById('vehicleStatus').value='已售出'}
-    function collectVehicleForm(){const previousOwnerBirth=rocPartsToIso('previousOwnerBirth'),intermediateOwnerBirth=rocPartsToIso('intermediateOwnerBirth'),newOwnerBirth=rocPartsToIso('newOwnerBirth');if(previousOwnerBirth===null||intermediateOwnerBirth===null||newOwnerBirth===null){alert('請完整且正確填寫民國生日的年、月、日。');return null}const num=id=>Number(document.getElementById(id)?.value||0),purchase=num('purchasePrice'),transferTaxInsurance=num('transferTaxInsurance'),bodyPaint=num('bodyPaint'),repair=num('repair'),modification=num('modification'),fuel=num('fuel'),detailing=num('detailing'),otherCost=num('otherCost'),certificationFee=num('certificationFee'),referralCommission=num('referralCommission'),assistantBonus=num('assistantBonus'),contestBonus=num('contestBonus'),educationFund=num('educationFund'),overhead=num('overhead'),purchaseBonus=num('purchaseBonus'),preparationCost=num('preparationCost'),deliveryDate=document.getElementById('deliveryDate').value,newOwnerName=document.getElementById('newOwnerName').value.trim(),ownershipType=document.getElementById('vehicleOwnershipType').value,jointPartnerName=document.getElementById('jointPartnerName').value.trim();let companyInvestment=Number(document.getElementById('companyInvestment').value||0),partnerInvestment=Number(document.getElementById('partnerInvestment').value||0);if(ownershipType==='同行合資'){if(!validateJointCapital())return null}else{companyInvestment=purchase;partnerInvestment=0}let status=document.getElementById('vehicleStatus').value;if(deliveryDate||newOwnerName)status='已售出';const total=purchase+transferTaxInsurance+bodyPaint+repair+modification+fuel+detailing+otherCost+certificationFee+referralCommission+assistantBonus+contestBonus+educationFund+overhead+purchaseBonus+preparationCost;const fieldEntries=[['過戶／稅金／保險',transferTaxInsurance],['鈑烤',bodyPaint],['維修',repair],['改裝',modification],['油資',fuel],['美容',detailing],['其他',otherCost],['認證費',certificationFee],['介紹佣金',referralCommission],['助理獎金',assistantBonus],['競賽彩金',contestBonus],['教育基金',educationFund],['管銷',overhead],['採購獎金',purchaseBonus],['做成本',preparationCost]].filter(([,amount])=>amount>0).map(([category,amount],i)=>({id:`base_${category}`,date:document.getElementById('stockDate').value,category,vendor:'',amount,payment:'',note:'由車籍成本欄位同步'}));const old=editingVehicleId?vehicles.find(v=>v.id===editingVehicleId):null;const custom=(old?.costEntries||[]).filter(e=>!String(e.id).startsWith('base_')&&!String(e.note||'').includes('系統由原車籍成本欄位帶入'));const costEntries=[...fieldEntries,...custom];return {caseNo:document.getElementById('caseNo').value.trim(),stockDate:document.getElementById('stockDate').value,source:document.getElementById('source').value,plate:document.getElementById('plate').value.trim()||'未輸入',brand:document.getElementById('brand').value,model:document.getElementById('model').value,year:Number(document.getElementById('year').value||0),color:document.getElementById('color').value.trim(),displacement:Number(document.getElementById('displacement').value||0),dealer:document.getElementById('dealer').value.trim(),previousOwnerName:document.getElementById('previousOwnerName').value.trim(),previousOwnerId:document.getElementById('previousOwnerId').value.trim(),previousOwnerBirth,intermediateOwnerName:document.getElementById('intermediateOwnerName').value.trim(),intermediateOwnerId:document.getElementById('intermediateOwnerId').value.trim(),intermediateOwnerBirth,deliveryDate,newOwnerName,newOwnerPhone:document.getElementById('newOwnerPhone').value.trim(),newOwnerId:document.getElementById('newOwnerId').value.trim(),newOwnerBirth,ownershipType,jointPartnerName:ownershipType==='同行合資'?jointPartnerName:'',companyInvestment,partnerInvestment,purchase,transferTaxInsurance,bodyPaint,repair,modification,fuel,detailing,otherCost,certificationFee,referralCommission,assistantBonus,contestBonus,educationFund,overhead,purchaseBonus,preparationCost,costEntries,total:purchase+costEntries.reduce((s,e)=>s+Number(e.amount||0),0),status,note:document.getElementById('note').value.trim(),vehicleRecord:document.getElementById('vehicleRecord').value.trim()}}
+    function collectVehicleForm(){const previousOwnerBirth=readRocBirthDate('previousOwnerBirth'),intermediateOwnerBirth=readRocBirthDate('intermediateOwnerBirth'),newOwnerBirth=readRocBirthDate('newOwnerBirth');if(previousOwnerBirth===null||intermediateOwnerBirth===null||newOwnerBirth===null){alert('請完整且正確填寫民國生日的年、月、日。');return null}const num=id=>Number(document.getElementById(id)?.value||0),purchase=num('purchasePrice'),transferTaxInsurance=num('transferTaxInsurance'),bodyPaint=num('bodyPaint'),repair=num('repair'),modification=num('modification'),fuel=num('fuel'),detailing=num('detailing'),otherCost=num('otherCost'),certificationFee=num('certificationFee'),referralCommission=num('referralCommission'),assistantBonus=num('assistantBonus'),contestBonus=num('contestBonus'),educationFund=num('educationFund'),overhead=num('overhead'),purchaseBonus=num('purchaseBonus'),preparationCost=num('preparationCost'),deliveryDate=document.getElementById('deliveryDate').value,newOwnerName=document.getElementById('newOwnerName').value.trim(),ownershipType=document.getElementById('vehicleOwnershipType').value,jointPartnerName=document.getElementById('jointPartnerName').value.trim();let companyInvestment=Number(document.getElementById('companyInvestment').value||0),partnerInvestment=Number(document.getElementById('partnerInvestment').value||0);if(ownershipType==='同行合資'){if(!validateJointCapital())return null}else{companyInvestment=purchase;partnerInvestment=0}let status=document.getElementById('vehicleStatus').value;if(deliveryDate||newOwnerName)status='已售出';const total=purchase+transferTaxInsurance+bodyPaint+repair+modification+fuel+detailing+otherCost+certificationFee+referralCommission+assistantBonus+contestBonus+educationFund+overhead+purchaseBonus+preparationCost;const fieldEntries=[['過戶／稅金／保險',transferTaxInsurance],['鈑烤',bodyPaint],['維修',repair],['改裝',modification],['油資',fuel],['美容',detailing],['其他',otherCost],['認證費',certificationFee],['介紹佣金',referralCommission],['助理獎金',assistantBonus],['競賽彩金',contestBonus],['教育基金',educationFund],['管銷',overhead],['採購獎金',purchaseBonus],['做成本',preparationCost]].filter(([,amount])=>amount>0).map(([category,amount],i)=>({id:`base_${category}`,date:document.getElementById('stockDate').value,category,vendor:'',amount,payment:'',note:'由車籍成本欄位同步'}));const old=editingVehicleId?vehicles.find(v=>v.id===editingVehicleId):null;const custom=(old?.costEntries||[]).filter(e=>!String(e.id).startsWith('base_')&&!String(e.note||'').includes('系統由原車籍成本欄位帶入'));const costEntries=[...fieldEntries,...custom];return {caseNo:document.getElementById('caseNo').value.trim(),stockDate:document.getElementById('stockDate').value,source:document.getElementById('source').value,plate:document.getElementById('plate').value.trim()||'未輸入',brand:document.getElementById('brand').value,model:document.getElementById('model').value,year:Number(document.getElementById('year').value||0),color:document.getElementById('color').value.trim(),displacement:Number(document.getElementById('displacement').value||0),dealer:document.getElementById('dealer').value.trim(),previousOwnerName:document.getElementById('previousOwnerName').value.trim(),previousOwnerId:document.getElementById('previousOwnerId').value.trim(),previousOwnerBirth,intermediateOwnerName:document.getElementById('intermediateOwnerName').value.trim(),intermediateOwnerId:document.getElementById('intermediateOwnerId').value.trim(),intermediateOwnerBirth,deliveryDate,newOwnerName,newOwnerPhone:document.getElementById('newOwnerPhone').value.trim(),newOwnerId:document.getElementById('newOwnerId').value.trim(),newOwnerBirth,ownershipType,jointPartnerName:ownershipType==='同行合資'?jointPartnerName:'',companyInvestment,partnerInvestment,purchase,transferTaxInsurance,bodyPaint,repair,modification,fuel,detailing,otherCost,certificationFee,referralCommission,assistantBonus,contestBonus,educationFund,overhead,purchaseBonus,preparationCost,costEntries,total:purchase+costEntries.reduce((s,e)=>s+Number(e.amount||0),0),status,note:document.getElementById('note').value.trim(),vehicleRecord:document.getElementById('vehicleRecord').value.trim()}}
     function saveVehicle(){const data=collectVehicleForm();if(!data)return;if(!data.caseNo||!data.plate){alert('請填寫案件編號與車牌。');return}if(editingVehicleId){const i=vehicles.findIndex(v=>v.id===editingVehicleId);vehicles[i]={...vehicles[i],...data}}else vehicles.unshift({...data,id:'v'+Date.now()});const savedVehicle=editingVehicleId?vehicles.find(v=>v.id===editingVehicleId):vehicles[0];if(savedVehicle?.inventoryRecordId){const linkedRecord=inventoryRecords.find(r=>r.id===savedVehicle.inventoryRecordId);if(linkedRecord){linkedRecord.source=savedVehicle.source;linkedRecord.updatedAt=new Date().toISOString();persistInventory()}}persistVehicles();syncVehicleOwnerToSale(savedVehicle);renderVehicles();renderSales();renderInventoryRecords();closeVehicleModal(true);showPage('vehicles')}
-    function editVehicle(id){const v=vehicles.find(x=>x.id===id);if(!v)return;editingVehicleId=id;document.getElementById('vehicleModalTitle').textContent='編輯車輛';document.getElementById('caseNo').value=v.caseNo||'';document.getElementById('stockDate').value=v.stockDate||'';renderVehicleSourceOptions('source',v.source||'車商收購');document.getElementById('dealer').value=v.dealer||'';document.getElementById('plate').value=v.plate||'';initBrandOptions(v.brand||'');updateModelOptions(v.model||'');['year','color','displacement','dealer','previousOwnerName','previousOwnerId','intermediateOwnerName','intermediateOwnerId','deliveryDate','newOwnerName','newOwnerPhone','newOwnerId','note'].forEach(id=>document.getElementById(id).value=v[id]??'');setRocBirthFields('previousOwnerBirth',v.previousOwnerBirth||'');setRocBirthFields('intermediateOwnerBirth',v.intermediateOwnerBirth||'');setRocBirthFields('newOwnerBirth',v.newOwnerBirth||'');document.getElementById('purchasePrice').value=v.purchase||0;document.getElementById('vehicleOwnershipType').value=v.ownershipType||'自有';document.getElementById('jointPartnerName').value=v.jointPartnerName||'';document.getElementById('companyInvestment').value=vehicleCapitalValue(v,'companyInvestment')??'';document.getElementById('partnerInvestment').value=vehicleCapitalValue(v,'partnerInvestment')??'';updateJointInvestmentPreview();['transferTaxInsurance','bodyPaint','repair','modification','fuel','detailing','otherCost','certificationFee','referralCommission','assistantBonus','contestBonus','educationFund','overhead','purchaseBonus','preparationCost'].forEach(id=>document.getElementById(id).value=v[id]||0);document.getElementById('vehicleStatus').value=v.status||'盤整中';updateTotalPreview();document.getElementById('vehicleModal').classList.add('open')}
+    function editVehicle(id){const v=vehicles.find(x=>x.id===id);if(!v)return;editingVehicleId=id;document.getElementById('vehicleModalTitle').textContent='編輯車輛';document.getElementById('caseNo').value=v.caseNo||'';document.getElementById('stockDate').value=v.stockDate||'';renderVehicleSourceOptions('source',v.source||'車商收購');document.getElementById('dealer').value=v.dealer||'';document.getElementById('plate').value=v.plate||'';initBrandOptions(v.brand||'');updateModelOptions(v.model||'');['year','color','displacement','dealer','previousOwnerName','previousOwnerId','intermediateOwnerName','intermediateOwnerId','deliveryDate','newOwnerName','newOwnerPhone','newOwnerId','note'].forEach(id=>document.getElementById(id).value=v[id]??'');setRocBirthDate('previousOwnerBirth',v.previousOwnerBirth||'');setRocBirthDate('intermediateOwnerBirth',v.intermediateOwnerBirth||'');setRocBirthDate('newOwnerBirth',v.newOwnerBirth||'');document.getElementById('purchasePrice').value=v.purchase||0;document.getElementById('vehicleOwnershipType').value=v.ownershipType||'自有';document.getElementById('jointPartnerName').value=v.jointPartnerName||'';document.getElementById('companyInvestment').value=vehicleCapitalValue(v,'companyInvestment')??'';document.getElementById('partnerInvestment').value=vehicleCapitalValue(v,'partnerInvestment')??'';updateJointInvestmentPreview();['transferTaxInsurance','bodyPaint','repair','modification','fuel','detailing','otherCost','certificationFee','referralCommission','assistantBonus','contestBonus','educationFund','overhead','purchaseBonus','preparationCost'].forEach(id=>document.getElementById(id).value=v[id]||0);document.getElementById('vehicleStatus').value=v.status||'盤整中';updateTotalPreview();document.getElementById('vehicleModal').classList.add('open')}
     function deleteVehicle(id,e){if(e)e.stopPropagation();const index=vehicles.findIndex(x=>x.id===id);if(index<0)return alert('找不到這筆車籍資料。');const v=vehicles[index];if(!window.confirm(`確定要刪除 ${v.plate}（${v.caseNo}）的車籍資料嗎？\n刪除後無法復原。`))return;vehicles.splice(index,1);selectedVehicleIds.delete(id);persistVehicles();renderVehicles();alert('車籍資料已刪除。')}
     function changeVehicleStatus(id,status){const v=vehicles.find(x=>x.id===id);if(!v)return;v.status=status;persistVehicles();renderVehicles()}
     function persistVehicles(){localStorage.setItem('vehicles',JSON.stringify(vehicles))}
@@ -1393,7 +1421,7 @@ try{const j=JSON.parse(localStorage.getItem('weiyuCostCorrectionCommitted')||'nu
     const collectVehicleFormWithoutIntermediateOwner=collectVehicleForm;
     collectVehicleForm=function(){
       const data=collectVehicleFormWithoutIntermediateOwner();if(!data)return null;
-      const intermediateOwnerBirth=rocPartsToIso('intermediateOwnerBirth');
+      const intermediateOwnerBirth=readRocBirthDate('intermediateOwnerBirth');
       if(intermediateOwnerBirth===null){alert('請完整且正確填寫中途車主生日的民國年、月、日。');return null}
       return {...data,intermediateOwnerName:document.getElementById('intermediateOwnerName').value.trim(),intermediateOwnerId:document.getElementById('intermediateOwnerId').value.trim(),intermediateOwnerBirth};
     };
@@ -1402,7 +1430,7 @@ try{const j=JSON.parse(localStorage.getItem('weiyuCostCorrectionCommitted')||'nu
       editVehicleWithoutIntermediateOwner(id);const v=vehicles.find(x=>x.id===id);if(!v)return;
       document.getElementById('intermediateOwnerName').value=v.intermediateOwnerName||'';
       document.getElementById('intermediateOwnerId').value=v.intermediateOwnerId||'';
-      setRocBirthFields('intermediateOwnerBirth',v.intermediateOwnerBirth||'');
+      setRocBirthDate('intermediateOwnerBirth',v.intermediateOwnerBirth||'');
     };
     const previewVehicleWithoutIntermediateOwner=previewVehicle;
     previewVehicle=function(id){
@@ -1841,7 +1869,7 @@ try{const j=JSON.parse(localStorage.getItem('weiyuCostCorrectionCommitted')||'nu
     function employeeById(id){return employees.find(e=>e.id===id)}
     function employeeManager(emp){if(!emp)return null;let manager=employeeById(emp.managerId);if(!manager&&emp.manager){manager=employees.find(e=>e.name===emp.manager)}return manager||null}
     function renderEmployeeManagerOptions(selected='',selfId=''){const sel=document.getElementById('empManagerId');if(!sel)return;const available=employees.filter(e=>e.id!==selfId&&e.status!=='離職');sel.innerHTML='<option value="">無直屬主管／請選擇</option>'+available.map(e=>`<option value="${escapeHtml(e.id)}">${escapeHtml(e.name||'未命名')}｜${escapeHtml(e.title||'未設定職稱')}</option>`).join('');if(selected&&!available.some(e=>e.id===selected)){const old=employeeById(selected);if(old)sel.innerHTML+=`<option value="${escapeHtml(old.id)}">${escapeHtml(old.name||'未命名')}｜${escapeHtml(old.title||'未設定職稱')}</option>`}sel.value=selected||''}
-    function openEmployeeModal(id=null){employeeViewMode=false;editingEmployeeId=id;const e=id?employees.find(x=>x.id===id):null;document.getElementById('employeeModalTitle').textContent=e?'編輯員工資料':'新增員工';renderEmployeeTitleOptions(e?.title||'');const legacyManagerId=e?.managerId||(e?.manager?employees.find(x=>x.name===e.manager)?.id:'')||'';renderEmployeeManagerOptions(legacyManagerId,id||'');employeeFields.forEach(k=>{const el=document.getElementById(employeeInputId(k));if(!el)return;let val=e?.[k]??'';if(k==='managerId')val=legacyManagerId;if(k==='managerCommissionRate'&&(val===''||val===undefined))val=10;el.value=val});setRocBirthFields('empBirthDate',e?.birthDate||'');document.getElementById('empEmergencyConsent').checked=!!e?.emergencyConsent;if(!e){document.getElementById('empStatus').value='在職';document.getElementById('empWorkType').value='全職';document.getElementById('empHireDate').value=new Date().toISOString().slice(0,10);document.getElementById('empSalesCommissionRate').value=30;document.getElementById('empManagerCommissionRate').value=10}document.querySelectorAll('.employee-pane').forEach((p,i)=>p.classList.toggle('active',i===0));document.querySelectorAll('.employee-tab').forEach((b,i)=>b.classList.toggle('active',i===0));setEmployeeFormReadOnly(false);document.getElementById('employeeModal').classList.add('open')}
+    function openEmployeeModal(id=null){employeeViewMode=false;editingEmployeeId=id;const e=id?employees.find(x=>x.id===id):null;document.getElementById('employeeModalTitle').textContent=e?'編輯員工資料':'新增員工';renderEmployeeTitleOptions(e?.title||'');const legacyManagerId=e?.managerId||(e?.manager?employees.find(x=>x.name===e.manager)?.id:'')||'';renderEmployeeManagerOptions(legacyManagerId,id||'');employeeFields.forEach(k=>{const el=document.getElementById(employeeInputId(k));if(!el)return;let val=e?.[k]??'';if(k==='managerId')val=legacyManagerId;if(k==='managerCommissionRate'&&(val===''||val===undefined))val=10;el.value=val});setRocBirthDate('empBirthDate',e?.birthDate||'');document.getElementById('empEmergencyConsent').checked=!!e?.emergencyConsent;if(!e){document.getElementById('empStatus').value='在職';document.getElementById('empWorkType').value='全職';document.getElementById('empHireDate').value=new Date().toISOString().slice(0,10);document.getElementById('empSalesCommissionRate').value=30;document.getElementById('empManagerCommissionRate').value=10}document.querySelectorAll('.employee-pane').forEach((p,i)=>p.classList.toggle('active',i===0));document.querySelectorAll('.employee-tab').forEach((b,i)=>b.classList.toggle('active',i===0));setEmployeeFormReadOnly(false);document.getElementById('employeeModal').classList.add('open')}
     let viewingEmployeeId=null;
     function employeeReportValue(v){return escapeHtml(v===null||v===undefined||v===''?'－':v)}
     function employeeMoney(v){return money(Number(v||0))}
@@ -1851,7 +1879,7 @@ try{const j=JSON.parse(localStorage.getItem('weiyuCostCorrectionCommitted')||'nu
     async function downloadEmployeePdf(){const report=document.getElementById('employeeOfficialReport'),e=employees.find(x=>x.id===viewingEmployeeId);if(!report||!e)return;if(document.fonts)await document.fonts.ready;const canvas=await html2canvas(report,{scale:2,useCORS:true,backgroundColor:'#fff'});const {jsPDF}=window.jspdf;const pdf=new jsPDF('p','mm','a4');const margin=8,w=194,pageH=281,fullH=canvas.height*w/canvas.width;let offsetPx=0;const pagePx=Math.floor(pageH*canvas.width/w);while(offsetPx<canvas.height){const sliceH=Math.min(pagePx,canvas.height-offsetPx);const pageCanvas=document.createElement('canvas');pageCanvas.width=canvas.width;pageCanvas.height=sliceH;const ctx=pageCanvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,pageCanvas.width,pageCanvas.height);ctx.drawImage(canvas,0,offsetPx,canvas.width,sliceH,0,0,canvas.width,sliceH);if(offsetPx>0)pdf.addPage();pdf.addImage(pageCanvas.toDataURL('image/png'),'PNG',margin,margin,w,sliceH*w/canvas.width);offsetPx+=sliceH}pdf.save(`員工資料表_${e.name||'員工'}_${new Date().toISOString().slice(0,10)}.pdf`)}
     function downloadEmployeeExcel(){const e=employees.find(x=>x.id===viewingEmployeeId);if(!e)return;const rows=[['威宇國際車業－員工資料表'],[],['基本身分'],['真實姓名',e.name],['身分證／護照',e.idNumber],['出生年月日',formatRocDate(e.birthDate)],['性別',e.gender],[],['聯絡與緊急通報'],['手機號碼',e.mobile],['市話',e.phone],['電子信箱',e.email],['緊急聯絡人',e.emergencyName],['關係',e.emergencyRelation],['緊急聯絡電話',e.emergencyPhone],['已確認同意',e.emergencyConsent?'是':'否'],['通訊地址',e.mailingAddress],['戶籍地址',e.registeredAddress],[],['職務資料'],['到職日',e.hireDate],['離職日',e.terminationDate],['在職狀態',e.status],['職稱',e.title],['工作性質',e.workType],['直屬主管',employeeManager(e)?.name||e.manager],[],['銀行帳戶'],['銀行代碼',e.bankCode],['分行代碼',e.branchCode],['戶名',e.bankHolder],['銀行帳號',e.bankAccount],[],['投保與薪資'],['勞保投保薪資',Number(e.laborInsurance||0)],['健保投保薪資',Number(e.healthInsurance||0)],['勞退提繳工資',Number(e.pensionSalary||0)],['勞退自提比例（%）',Number(e.pensionSelfRate||0)],['本薪',Number(e.baseSalary||0)],['職務津貼',Number(e.positionAllowance||0)],['全勤獎金',Number(e.attendanceBonus||0)],['其他經常性給與',Number(e.otherAllowance||0)],['預設銷售毛利抽成比例（%）',Number(e.salesCommissionRate??30)],['直屬分潤比例（%）',Number(e.managerCommissionRate??10)]];const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:22},{wch:36}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'員工資料表');XLSX.writeFile(wb,`員工資料表_${e.name||'員工'}_${new Date().toISOString().slice(0,10)}.xlsx`)}
     function closeEmployeeModal(){document.getElementById('employeeModal').classList.remove('open');setEmployeeFormReadOnly(false);editingEmployeeId=null;employeeViewMode=false}
-    function saveEmployee(){if(!commitErpDates('employeeModal'))return false;const name=document.getElementById('empName').value.trim(),idNumber=document.getElementById('empIdNumber').value.trim(),birthDate=rocPartsToIso('empBirthDate');if(birthDate===null){alert('請完整且正確填寫員工生日的民國年、月、日。');return}document.getElementById('empBirthDate').value=birthDate||'';const hireDateInput=document.getElementById('empHireDate');if(!hireDateInput.value)hireDateInput.value=new Date().toISOString().slice(0,10);if(!name||!idNumber||!birthDate){alert('請填寫真實姓名、身分證／護照號碼與出生年月日。');return}const old=employees.find(x=>x.id===editingEmployeeId);const data={id:editingEmployeeId||('emp_'+Date.now()),records:old?.records||[],createdAt:old?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};employeeFields.forEach(k=>{const el=document.getElementById(employeeInputId(k));if(el)data[k]=el.value});data.birthDate=birthDate;data.managerId=data.managerId||'';const manager=employeeById(data.managerId);data.manager=manager?.name||'';data.salesCommissionRate=Number(data.salesCommissionRate||0);data.managerCommissionRate=Number(data.managerCommissionRate||0);data.emergencyConsent=document.getElementById('empEmergencyConsent').checked;if(data.managerId===data.id){alert('員工不可將自己設定為直屬主管。');return}if(old)Object.assign(old,data);else employees.unshift(data);persistEmployees();renderEmployees();renderPayroll();renderSales();closeEmployeeModal(true);alert('員工資料已儲存。')}
+    function saveEmployee(){if(!commitErpDates('employeeModal'))return false;const name=document.getElementById('empName').value.trim(),idNumber=document.getElementById('empIdNumber').value.trim(),birthDate=readRocBirthDate('empBirthDate');if(birthDate===null){alert('請完整且正確填寫員工生日的民國年、月、日。');return}const hireDateInput=document.getElementById('empHireDate');if(!hireDateInput.value)hireDateInput.value=new Date().toISOString().slice(0,10);if(!name||!idNumber||!birthDate){alert('請填寫真實姓名、身分證／護照號碼與出生年月日。');return}const old=employees.find(x=>x.id===editingEmployeeId);const data={id:editingEmployeeId||('emp_'+Date.now()),records:old?.records||[],createdAt:old?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};employeeFields.forEach(k=>{const el=document.getElementById(employeeInputId(k));if(el)data[k]=el.value});data.birthDate=birthDate;data.managerId=data.managerId||'';const manager=employeeById(data.managerId);data.manager=manager?.name||'';data.salesCommissionRate=Number(data.salesCommissionRate||0);data.managerCommissionRate=Number(data.managerCommissionRate||0);data.emergencyConsent=document.getElementById('empEmergencyConsent').checked;if(data.managerId===data.id){alert('員工不可將自己設定為直屬主管。');return}if(old)Object.assign(old,data);else employees.unshift(data);persistEmployees();renderEmployees();renderPayroll();renderSales();closeEmployeeModal(true);alert('員工資料已儲存。')}
     function deleteEmployee(id){const e=employees.find(x=>x.id===id);if(!e)return;if(!confirm(`確定刪除員工「${e.name||'未命名'}」嗎？此動作無法復原。`))return;employees=employees.filter(x=>x.id!==id);persistEmployees();renderEmployees();if(editingEmployeeId===id)closeEmployeeModal(true)}
     function deleteCurrentEmployee(){if(!editingEmployeeId)return;deleteEmployee(editingEmployeeId)}
     const ERP_COMPANY_NAME_KEY='erpCompanyNameV1';
@@ -2269,7 +2297,7 @@ try{const j=JSON.parse(localStorage.getItem('weiyuCostCorrectionCommitted')||'nu
       set('saleCustomerId',v.newOwnerId,force);
       set('saleNewPlate',v.newPlate,force);
       set('saleDeliveryDate',v.deliveryDate,force);
-      if(force||!document.getElementById('saleCustomerBirth')?.value)setRocBirthFields('saleCustomerBirth',v.newOwnerBirth||'');
+      if(force||!document.getElementById('saleCustomerBirth')?.value)setRocBirthDate('saleCustomerBirth',v.newOwnerBirth||'');
     }
     function onSalesVehicleChange(){
       const v=saleVehicle(document.getElementById('saleVehicleId').value);
@@ -2295,7 +2323,7 @@ try{const j=JSON.parse(localStorage.getItem('weiyuCostCorrectionCommitted')||'nu
     function addSaleExtraDeposit(){syncSaleExtraDepositDraftFromDom();saleExtraDepositsDraft.push({amount:0,note:''});renderSaleExtraDeposits(saleExtraDepositsDraft)}
     function syncSaleExtraDepositDraftFromDom(){const amounts=[...document.querySelectorAll('.sale-extra-deposit-amount')],notes=[...document.querySelectorAll('.sale-extra-deposit-note')];saleExtraDepositsDraft=amounts.map((el,i)=>({amount:Number(el.value||0),note:notes[i]?.value?.trim()||''}));return saleExtraDepositsDraft}
     function removeSaleExtraDeposit(index){syncSaleExtraDepositDraftFromDom();saleExtraDepositsDraft.splice(index,1);renderSaleExtraDeposits(saleExtraDepositsDraft);refreshSalesCalc()}
-    function salesFormData(){const customerBirth=rocPartsToIso('saleCustomerBirth');const extraDeposits=syncSaleExtraDepositDraftFromDom(),extraDepositTotal=extraDeposits.reduce((s,x)=>s+Number(x.amount||0),0),deposit=Number(document.getElementById('saleDeposit').value||0),loanAmount=Number(document.getElementById('saleLoanAmount').value||0),tailPayment=Number(document.getElementById('saleTailPayment').value||0),overloanRefund=Number(document.getElementById('saleOverloanRefund').value||0),previousCarSettlement=Number(document.getElementById('salePreviousCarSettlement').value||0),previousCarPurchase=Number(document.getElementById('salePreviousCarPurchase').value||0),salePrice=deposit+extraDepositTotal+loanAmount+tailPayment-overloanRefund-previousCarSettlement+previousCarPurchase,employeeId=document.getElementById('saleEmployeeId').value,emp=saleEmployee(employeeId),old=editingSaleId?salesRecords.find(x=>x.id===editingSaleId):null,managerEmployeeId=(old&&old.employeeId===employeeId&&old.managerEmployeeId!==undefined)?old.managerEmployeeId:(emp?.managerId||''),managerCommissionRate=(old&&old.employeeId===employeeId&&old.managerCommissionRate!==undefined)?Number(old.managerCommissionRate||0):Number(emp?.managerCommissionRate??10);return {vehicleId:document.getElementById('saleVehicleId').value,employeeId,managerEmployeeId,managerCommissionRate,status:document.getElementById('saleStatus').value,customerName:document.getElementById('saleCustomerName').value.trim(),customerPhone:document.getElementById('saleCustomerPhone').value.trim(),customerId:document.getElementById('saleCustomerId').value.trim(),customerBirth,newPlate:document.getElementById('saleNewPlate').value.trim(),orderDate:document.getElementById('saleOrderDate').value,fundingDate:document.getElementById('saleFundingDate').value,deliveryDate:document.getElementById('saleDeliveryDate').value,salePrice,deposit,extraDeposits,loanAmount,loanNote:document.getElementById('saleLoanNote').value,tailPayment,overloanRefund,previousCarSettlement,previousCarPurchase,previousCarNote:document.getElementById('salePreviousCarNote').value.trim(),receivedAmount:salePrice,paymentMethod:document.getElementById('salePaymentMethod').value,taxAmount:Number(document.getElementById('saleTaxAmount').value||0),educationFund:old?.educationFund??0,contestBonus:Number(document.getElementById('saleContestBonus').value||0),commissionRate:Number(document.getElementById('saleCommissionRate').value||0),fixedBonus:Number(document.getElementById('saleFixedBonus').value||0),specialBonus:Number(document.getElementById('saleSpecialBonus').value||0),referrerName:document.getElementById('saleReferrerName').value.trim(),referrerCommissionRate:Number(document.getElementById('saleReferrerCommissionRate').value||2),note:document.getElementById('saleNote').value.trim()}}
+    function salesFormData(){const customerBirth=readRocBirthDate('saleCustomerBirth');const extraDeposits=syncSaleExtraDepositDraftFromDom(),extraDepositTotal=extraDeposits.reduce((s,x)=>s+Number(x.amount||0),0),deposit=Number(document.getElementById('saleDeposit').value||0),loanAmount=Number(document.getElementById('saleLoanAmount').value||0),tailPayment=Number(document.getElementById('saleTailPayment').value||0),overloanRefund=Number(document.getElementById('saleOverloanRefund').value||0),previousCarSettlement=Number(document.getElementById('salePreviousCarSettlement').value||0),previousCarPurchase=Number(document.getElementById('salePreviousCarPurchase').value||0),salePrice=deposit+extraDepositTotal+loanAmount+tailPayment-overloanRefund-previousCarSettlement+previousCarPurchase,employeeId=document.getElementById('saleEmployeeId').value,emp=saleEmployee(employeeId),old=editingSaleId?salesRecords.find(x=>x.id===editingSaleId):null,managerEmployeeId=(old&&old.employeeId===employeeId&&old.managerEmployeeId!==undefined)?old.managerEmployeeId:(emp?.managerId||''),managerCommissionRate=(old&&old.employeeId===employeeId&&old.managerCommissionRate!==undefined)?Number(old.managerCommissionRate||0):Number(emp?.managerCommissionRate??10);return {vehicleId:document.getElementById('saleVehicleId').value,employeeId,managerEmployeeId,managerCommissionRate,status:document.getElementById('saleStatus').value,customerName:document.getElementById('saleCustomerName').value.trim(),customerPhone:document.getElementById('saleCustomerPhone').value.trim(),customerId:document.getElementById('saleCustomerId').value.trim(),customerBirth,newPlate:document.getElementById('saleNewPlate').value.trim(),orderDate:document.getElementById('saleOrderDate').value,fundingDate:document.getElementById('saleFundingDate').value,deliveryDate:document.getElementById('saleDeliveryDate').value,salePrice,deposit,extraDeposits,loanAmount,loanNote:document.getElementById('saleLoanNote').value,tailPayment,overloanRefund,previousCarSettlement,previousCarPurchase,previousCarNote:document.getElementById('salePreviousCarNote').value.trim(),receivedAmount:salePrice,paymentMethod:document.getElementById('salePaymentMethod').value,taxAmount:Number(document.getElementById('saleTaxAmount').value||0),educationFund:old?.educationFund??0,contestBonus:Number(document.getElementById('saleContestBonus').value||0),commissionRate:Number(document.getElementById('saleCommissionRate').value||0),fixedBonus:Number(document.getElementById('saleFixedBonus').value||0),specialBonus:Number(document.getElementById('saleSpecialBonus').value||0),referrerName:document.getElementById('saleReferrerName').value.trim(),referrerCommissionRate:Number(document.getElementById('saleReferrerCommissionRate').value||2),note:document.getElementById('saleNote').value.trim()}}
     function refreshSalesCalc(){const data=salesFormData();if(!data)return;const r=normalizeSale({...data,status:'待交車'});updateSalesManagerPreview(r.employee,r);document.getElementById('salePrice').value=Math.round(r.salePrice);document.getElementById('saleReceivedAmount').value=Math.round(r.receivedAmount);document.getElementById('saleCalcCost').textContent=money(r.totalCost);document.getElementById('saleCalcProfit').textContent=money(r.profit);document.getElementById('saleCalcOwnershipRate').textContent=(r.companyOwnershipRate*100).toFixed(2).replace(/\.00$/,'')+'%';document.getElementById('saleCalcCompanyShareProfit').textContent=money(r.companyShareProfit);document.getElementById('saleCalcPartnerSettlement').textContent=r.partnerInvestment>0?money(r.partnerSettlement):'－';document.getElementById('saleCalcTax').textContent=money(r.taxAmount);document.getElementById('saleCalcRealProfit').textContent=money(r.realProfit);document.getElementById('saleCalcBalance').textContent=money(r.balance);document.getElementById('saleCalcCommission').textContent=money(r.commission);document.getElementById('saleCalcCompanyGross').textContent=money(r.companyGross);document.getElementById('saleCalcManagerCommission').textContent=money(r.managerCommission);document.getElementById('saleReferrerProfitBase').value=money(r.referrerProfitBase);document.getElementById('saleCalcReferrerCommission').textContent=r.sameSupervisor?'已併入直屬分潤':r.referrerName?money(r.referrerCommission):'－';document.getElementById('saleCalcCompanyProfit').textContent=money(r.companyProfit)}
     function prepareStoredSaleTax(tax){
       const select=document.getElementById('saleTaxAmount');
@@ -2305,7 +2333,7 @@ try{const j=JSON.parse(localStorage.getItem('weiyuCostCorrectionCommitted')||'nu
       option.dataset.storedTax='';
       select.add(option);
     }
-    function openSalesModal(id=null){editingSaleId=id;const r=id?salesRecords.find(x=>x.id===id):null;const legacyTailPayment=r&&r.tailPayment===undefined?Math.max(0,Number(r.salePrice||0)-Number(r.deposit||0)-Number(r.loanAmount||0)):0;document.getElementById('salesModalTitle').textContent=r?'編輯銷售單':'新增銷售單';renderSaleVehicleOptions(r?.vehicleId||'');renderSaleEmployeeOptions(r?.employeeId||'');renderReferrerRateOptions(r?.referrerCommissionRate);saleExtraDepositsDraft=Array.isArray(r?.extraDeposits)?r.extraDeposits.map(x=>({...x})):[];renderSaleExtraDeposits(saleExtraDepositsDraft);prepareStoredSaleTax(Number(r?.taxAmount??7000));const map={saleStatus:r?.status||'未收訂',saleCustomerName:r?.customerName||'',saleCustomerPhone:r?.customerPhone||'',saleCustomerId:r?.customerId||'',saleNewPlate:r?.newPlate||'',saleOrderDate:r?.orderDate||new Date().toISOString().slice(0,10),saleFundingDate:r?.fundingDate||'',saleDeliveryDate:r?.deliveryDate||'',saleDeposit:r?.deposit||0,saleLoanAmount:r?.loanAmount||0,saleLoanNote:r?.loanNote??'',saleTailPayment:r?.tailPayment??legacyTailPayment,saleOverloanRefund:r?.overloanRefund||0,salePreviousCarSettlement:r?.previousCarSettlement||0,salePreviousCarPurchase:r?.previousCarPurchase||0,salePreviousCarNote:r?.previousCarNote||'',salePaymentMethod:r?.paymentMethod||'現金',saleTaxAmount:r?.taxAmount??7000,saleEducationFund:r?.educationFund||0,saleCommissionRate:r?.commissionRate??30,saleFixedBonus:r?.fixedBonus||0,saleSpecialBonus:r?.specialBonus||0,saleReferrerName:r?.referrerName||'',saleReferrerCommissionRate:r?.referrerCommissionRate??referrerRates[0]??2,saleNote:r?.note||''};Object.entries(map).forEach(([id,val])=>{const el=document.getElementById(id);if(el)el.value=val});setRocBirthFields('saleCustomerBirth',r?.customerBirth||'');if(!r){applyVehicleOwnerToSalesForm(saleVehicle(document.getElementById('saleVehicleId').value),true)}if(!r&&employees.length){const emp=employees.find(e=>e.status!=='離職');if(emp){document.getElementById('saleEmployeeId').value=emp.id;onSalesEmployeeChange()}}else if(r){updateSalesManagerPreview(saleEmployee(r.employeeId),r)}document.getElementById('salesDeleteBtn').style.display=r?'block':'none';refreshSalesCalc();document.getElementById('salesModal').classList.add('open')}
+    function openSalesModal(id=null){editingSaleId=id;const r=id?salesRecords.find(x=>x.id===id):null;const legacyTailPayment=r&&r.tailPayment===undefined?Math.max(0,Number(r.salePrice||0)-Number(r.deposit||0)-Number(r.loanAmount||0)):0;document.getElementById('salesModalTitle').textContent=r?'編輯銷售單':'新增銷售單';renderSaleVehicleOptions(r?.vehicleId||'');renderSaleEmployeeOptions(r?.employeeId||'');renderReferrerRateOptions(r?.referrerCommissionRate);saleExtraDepositsDraft=Array.isArray(r?.extraDeposits)?r.extraDeposits.map(x=>({...x})):[];renderSaleExtraDeposits(saleExtraDepositsDraft);prepareStoredSaleTax(Number(r?.taxAmount??7000));const map={saleStatus:r?.status||'未收訂',saleCustomerName:r?.customerName||'',saleCustomerPhone:r?.customerPhone||'',saleCustomerId:r?.customerId||'',saleNewPlate:r?.newPlate||'',saleOrderDate:r?.orderDate||new Date().toISOString().slice(0,10),saleFundingDate:r?.fundingDate||'',saleDeliveryDate:r?.deliveryDate||'',saleDeposit:r?.deposit||0,saleLoanAmount:r?.loanAmount||0,saleLoanNote:r?.loanNote??'',saleTailPayment:r?.tailPayment??legacyTailPayment,saleOverloanRefund:r?.overloanRefund||0,salePreviousCarSettlement:r?.previousCarSettlement||0,salePreviousCarPurchase:r?.previousCarPurchase||0,salePreviousCarNote:r?.previousCarNote||'',salePaymentMethod:r?.paymentMethod||'現金',saleTaxAmount:r?.taxAmount??7000,saleEducationFund:r?.educationFund||0,saleCommissionRate:r?.commissionRate??30,saleFixedBonus:r?.fixedBonus||0,saleSpecialBonus:r?.specialBonus||0,saleReferrerName:r?.referrerName||'',saleReferrerCommissionRate:r?.referrerCommissionRate??referrerRates[0]??2,saleNote:r?.note||''};Object.entries(map).forEach(([id,val])=>{const el=document.getElementById(id);if(el)el.value=val});setRocBirthDate('saleCustomerBirth',r?.customerBirth||'');if(!r){applyVehicleOwnerToSalesForm(saleVehicle(document.getElementById('saleVehicleId').value),true)}if(!r&&employees.length){const emp=employees.find(e=>e.status!=='離職');if(emp){document.getElementById('saleEmployeeId').value=emp.id;onSalesEmployeeChange()}}else if(r){updateSalesManagerPreview(saleEmployee(r.employeeId),r)}document.getElementById('salesDeleteBtn').style.display=r?'block':'none';refreshSalesCalc();document.getElementById('salesModal').classList.add('open')}
     function closeSalesModal(){document.getElementById('salesModal').classList.remove('open');editingSaleId=null}
     function consolidatePayrollRecords(){/* 保留每筆歷史識別碼；重複月份由報表提示核對，不自動合併或刪除。 */}
     function removeSaleCommissionFromPayroll(saleId,preserveManual=true){let changed=false;payrollRecords.forEach(p=>{if(!(p.commissionItems||[]).some(x=>x.saleId===saleId))return;const original=JSON.parse(JSON.stringify({...p,payrollCorrections:undefined}));const before=(p.commissionItems||[]).length;p.commissionItems=(p.commissionItems||[]).flatMap(x=>{if(x.saleId!==saleId)return [x];const manual=Number(x.cancelDeposit||0)+Number(x.loanCommission||0)+Number(x.purchaseBonus||0);return preserveManual&&manual?[{...x,saleId:'',salesCommission:0,category:'其他',customer:(x.customer||'')+'（銷售單連動解除，請核對手動款項）'}]:[]});if(p.commissionItems.length!==before||p.commissionItems.some(x=>String(x.customer||'').includes('銷售單連動解除'))){p.payrollCorrections=[...(p.payrollCorrections||[]),{id:'unlink_'+Date.now(),at:new Date().toISOString(),reason:'銷售更正／取消解除連動',before:original}];if(p.payrollFormulaVersion!==2)p.payrollSyncReview='銷售更正／取消已更新明細，薪資新公式仍待核對';p.performanceBonus=p.payrollFormulaVersion===2?payrollCommissionSplit(p).performance:p.commissionItems.reduce((s,x)=>s+payrollItemAmount(x),0);const calc=calculatePayroll({...p,commissionItems:p.commissionItems});Object.assign(p,calc,{performanceBonus:calc.performanceBonus,updatedAt:new Date().toISOString()});changed=true}});if(changed){consolidatePayrollRecords();persistPayroll()}}
@@ -2614,7 +2642,7 @@ try{const j=JSON.parse(localStorage.getItem('weiyuCostCorrectionCommitted')||'nu
     // 禁止 ESC 直接關閉；頁面重新整理或關閉分頁時也提醒未儲存資料。
     document.addEventListener('keydown',event=>{
       if(event.key==='Escape'&&document.querySelector('.modal.open')){
-        if(event.isComposing||event.keyCode===229||event.target.closest?.('.erp-date-control,.cost-date-controls')||event.target.matches('.sale-picker-query[aria-expanded="true"]'))return;
+        if(event.isComposing||event.keyCode===229||event.target.closest?.('.erp-date-control')||event.target.matches('.sale-picker-query[aria-expanded="true"]'))return;
         event.preventDefault();
         event.stopPropagation();
       }
@@ -3904,26 +3932,19 @@ const erpDateEditors=new WeakMap();
 const erpNativeDateSelector='input[type="date"]:not(#costDateCalendar),input[type="month"]';
 const erpInputValue=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
 
-function normalizeErpDate(value,monthOnly){
-  const text=value.trim().normalize('NFKC');
-  if(!text)return '';
-  if(!monthOnly&&/^\d{8}$/.test(text))return normalizeCostDate(text);
-  const separated=monthOnly?text.replace(/^(\d{4})(\d{2})$/,'$1-$2'):text;
-  const parts=(monthOnly?/^(\d{4,})[-/](\d{1,2})$/:/^(\d{4,})([-/])(\d{1,2})\2(\d{1,2})$/).exec(separated);
-  if(!parts)return null;
-  const year=Number(parts[1]),month=Number(parts[monthOnly?2:3]),day=monthOnly?1:Number(parts[4]);
-  const date=new Date(0);
-  date.setUTCFullYear(year,month-1,day);
-  if(year<1||date.getUTCFullYear()!==year||date.getUTCMonth()+1!==month||date.getUTCDate()!==day)return null;
-  const iso=String(year).padStart(4,'0')+'-'+String(month).padStart(2,'0');
-  return monthOnly?iso:iso+'-'+String(day).padStart(2,'0');
+function formatErpDateEntry(value,roc){
+  if(!roc||!value)return value;
+  const [year,month,day]=value.split('-');
+  const rocYear=Number(year)-1911;
+  return rocYear>=1&&rocYear<=999?String(rocYear).padStart(3,'0')+'-'+month+'-'+day:value;
 }
 
 function enhanceErpDates(scope=document){
   scope.querySelectorAll(erpNativeDateSelector).forEach(calendar=>{
     if(erpDateEditors.has(calendar))return;
     const monthOnly=calendar.getAttribute('type')==='month';
-    const format=monthOnly?'YYYY-MM':'YYYY-MM-DD';
+    const roc=calendar.hasAttribute('data-roc-date');
+    const format=roc?'YYY-MM-DD':monthOnly?'YYYY-MM':'YYYY-MM-DD';
     const label=calendar.labels?.[0]||calendar.previousElementSibling?.closest('label');
     const caption=calendar.getAttribute('aria-label')||label?.firstChild?.textContent.trim()||(monthOnly?'月份':'日期');
     const wrap=document.createElement('span'),editor=document.createElement('input');
@@ -3932,11 +3953,14 @@ function enhanceErpDates(scope=document){
     editor.type='text';editor.className='erp-date-entry';editor.placeholder=format;
     editor.inputMode='numeric';editor.autocomplete='off';editor.spellcheck=false;
     editor.setAttribute('aria-label',caption);
-    if(calendar.hasAttribute('aria-describedby'))editor.setAttribute('aria-describedby',calendar.getAttribute('aria-describedby'));
     if(calendar.id){
       editor.id=calendar.id+'Entry';
+      error.id=calendar.id+'Error';
+      button.setAttribute('aria-controls',calendar.id);
       if(label)label.htmlFor=editor.id;
     }
+    const descriptions=[calendar.getAttribute('aria-describedby'),error.id].filter(Boolean);
+    if(descriptions.length)editor.setAttribute('aria-describedby',descriptions.join(' '));
     button.type='button';button.className='btn btn-light erp-date-picker';
     button.textContent=monthOnly?'選月份':'日曆';
     button.setAttribute('aria-label',button.textContent+'：'+caption);
@@ -3953,7 +3977,7 @@ function enhanceErpDates(scope=document){
     }
     function sync(){
       committed=calendar.value;
-      editor.value=committed;
+      editor.value=formatErpDateEntry(committed,roc);
       editor.disabled=calendar.disabled;editor.readOnly=calendar.readOnly;
       button.disabled=calendar.disabled||calendar.readOnly;
       clearError();
@@ -3965,13 +3989,13 @@ function enhanceErpDates(scope=document){
     }
     function commit(report=true){
       if(calendar.disabled||calendar.readOnly)return true;
-      const value=normalizeErpDate(editor.value,monthOnly);
+      const value=normalizeErpDate(editor.value,monthOnly,roc);
       if(value!==null){
         erpInputValue.set.call(calendar,value);
         const valid=calendar.value===value&&(!value||!(calendar.validity.rangeUnderflow||calendar.validity.rangeOverflow||calendar.validity.stepMismatch));
         if(valid){
           clearError();
-          if(report)editor.value=value;
+          if(report)editor.value=formatErpDateEntry(value,roc);
           if(value!==committed){
             committed=value;
             notifying=true;
@@ -3986,14 +4010,14 @@ function enhanceErpDates(scope=document){
       }
       if(report){
         editor.setAttribute('aria-invalid','true');
-        error.textContent='請輸入有效'+(monthOnly?'月份':'日期')+'（'+format+'）。';
+        error.textContent=roc?'請輸入有效生日，例如 085-05-20。':'請輸入有效'+(monthOnly?'月份':'日期')+'（'+format+'）。';
         error.hidden=false;
       }
       return false;
     }
     function edit(event){
       clearError();
-      if(event.isComposing)return;
+      if(event.isComposing||roc)return;
       const text=editor.value.trim().normalize('NFKC');
       const full=monthOnly?/^(?:\d{6}|\d{4,}[-/]\d{2})$/:/^(?:\d{8}|\d{4,}[-/]\d{1,2}[-/]\d{2})$/;
       if(full.test(text))commit(false);
@@ -4003,7 +4027,7 @@ function enhanceErpDates(scope=document){
     for(const key of ['value','valueAsDate','valueAsNumber']){
       const property=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,key);
       if(property?.set)Object.defineProperty(calendar,key,{
-        configurable:true,get:property.get,set(value){property.set.call(this,value);sync();}
+        configurable:true,get:property.get,set(value){property.set.call(this,value);sync();setPickerVisible(false);}
       });
     }
     new MutationObserver(sync).observe(calendar,{attributes:true,attributeFilter:['disabled','readonly','value']});
@@ -4027,6 +4051,7 @@ function enhanceErpDates(scope=document){
     });
     button.addEventListener('click',()=>{
       if(wrap.classList.contains('erp-date-fallback')){setPickerVisible(false);return;}
+      commit(false);
       if(typeof calendar.showPicker==='function'){
         try{calendar.showPicker();return}catch(_error){}
       }
@@ -4040,9 +4065,11 @@ function enhanceErpDates(scope=document){
 function commitErpDates(modalId){
   for(const calendar of document.getElementById(modalId).querySelectorAll('.erp-date-native')){
     const control=erpDateEditors.get(calendar);
-    if(control.commit())continue;
-    if(control.editor.closest('#employeePaneJob:not(.active)')){
-      switchEmployeeTab('job',document.querySelector('#employeeModal .employee-tabs .employee-tab:nth-child(3)'));
+    if(!control||control.commit())continue;
+    const pane=control.editor.closest('#employeeModal .employee-pane:not(.active)');
+    if(pane){
+      const index=Array.from(document.querySelectorAll('#employeeModal .employee-pane')).indexOf(pane);
+      document.querySelectorAll('#employeeModal .employee-tabs .employee-tab')[index]?.click();
     }
     control.editor.focus();
     return false;
