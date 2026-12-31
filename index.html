@@ -30,16 +30,16 @@
     *{box-sizing:border-box} body{margin:0;font-family:"Noto Sans TC",sans-serif;background:var(--bg);color:var(--text)}
     button,input,select,textarea{font:inherit}.hidden{display:none!important}
     .login-screen{min-height:100vh;display:grid;grid-template-columns:1.1fr .9fr;background:#111}
-    #salesModal .sale-picker-input-wrap{position:relative}
-    #salesModal .sale-picker-input-wrap::after{content:"";position:absolute;right:16px;top:50%;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none}
-    #salesModal .sale-picker-query{padding-right:36px}
-    #salesModal .sale-picker-popup{margin-top:4px;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
-    #salesModal .sale-picker-list{max-height:12rem;overflow-y:auto}
-    #salesModal .sale-picker-option,#salesModal .sale-picker-empty{padding:10px 14px;overflow-wrap:anywhere}
-    #salesModal .sale-picker-option{cursor:pointer}
-    #salesModal .sale-picker-option[aria-selected="true"]{font-weight:700}
-    #salesModal .sale-picker-option:hover,#salesModal .sale-picker-option[data-active]{background:#f6eaeb}
-    #salesModal .sale-picker-empty{color:var(--muted)}
+    #salesModal .sale-picker-input-wrap,#inventoryModal .sale-picker-input-wrap{position:relative}
+    #salesModal .sale-picker-input-wrap::after,#inventoryModal .sale-picker-input-wrap::after{content:"";position:absolute;right:16px;top:50%;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+    #salesModal .sale-picker-query,#inventoryModal .sale-picker-query{padding-right:36px}
+    #salesModal .sale-picker-popup,#inventoryModal .sale-picker-popup{margin-top:4px;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+    #salesModal .sale-picker-list,#inventoryModal .sale-picker-list{max-height:12rem;overflow-y:auto}
+    #salesModal .sale-picker-option,#salesModal .sale-picker-empty,#inventoryModal .sale-picker-option,#inventoryModal .sale-picker-empty{padding:10px 14px;overflow-wrap:anywhere}
+    #salesModal .sale-picker-option,#inventoryModal .sale-picker-option{cursor:pointer}
+    #salesModal .sale-picker-option[aria-selected="true"],#inventoryModal .sale-picker-option[aria-selected="true"]{font-weight:700}
+    #salesModal .sale-picker-option:hover,#salesModal .sale-picker-option[data-active],#inventoryModal .sale-picker-option:hover,#inventoryModal .sale-picker-option[data-active]{background:#f6eaeb}
+    #salesModal .sale-picker-empty,#inventoryModal .sale-picker-empty{color:var(--muted)}
     .login-visual{position:relative;overflow:hidden;background:linear-gradient(145deg,#121417,#20242a)}
     .login-visual:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 25% 20%,rgba(193,38,45,.34),transparent 38%),radial-gradient(circle at 75% 80%,rgba(255,255,255,.07),transparent 40%)}
     .brand-block{position:absolute;left:8%;bottom:10%;color:white;max-width:560px}.brand-mark{font-size:14px;letter-spacing:.35em;color:#f4b9bc;font-weight:700}
@@ -576,7 +576,11 @@
         <div class="sale-picker-empty" role="status" hidden>查無符合的庫存車輛</div>
       </div></div><div class="field"><label>銷售狀態</label><select id="saleStatus" onchange="refreshSalesCalc()"><option>未收訂</option><option>已收訂</option><option>辦貸款</option><option>待交車</option><option>已完成</option><option>取消</option></select></div>
     <div class="field"><label>客戶姓名</label><input id="saleCustomerName"></div><div class="field"><label>客戶電話</label><input id="saleCustomerPhone"></div><div class="field"><label>客戶身分證</label><input id="saleCustomerId"></div>
-    <div class="field"><label>客戶生日（民國）</label><div class="roc-date-group"><input id="saleCustomerBirthRocYear" type="number" min="1" max="200" placeholder="年"><span>年</span><select id="saleCustomerBirthMonth"></select><span>月</span><select id="saleCustomerBirthDay"></select><span>日</span></div><input id="saleCustomerBirth" type="hidden"></div><div class="field"><label>新車牌</label><input id="saleNewPlate"></div>
+    <div class="field"><label for="saleCustomerBirthRocYear">客戶生日（民國）</label><div class="roc-date-group">
+      <input id="saleCustomerBirthRocYear" type="text" inputmode="numeric" autocomplete="off" placeholder="年" aria-label="民國年"><span>年</span>
+      <input id="saleCustomerBirthMonth" type="text" inputmode="numeric" autocomplete="off" list="saleCustomerBirthMonths" placeholder="月" aria-label="生日月份"><span>月</span>
+      <input id="saleCustomerBirthDay" type="text" inputmode="numeric" autocomplete="off" list="saleCustomerBirthDays" placeholder="日" aria-label="生日日期"><span>日</span>
+    </div><datalist id="saleCustomerBirthMonths"></datalist><datalist id="saleCustomerBirthDays"></datalist><input id="saleCustomerBirth" type="hidden"></div><div class="field"><label>新車牌</label><input id="saleNewPlate"></div>
     <div class="field"><label>收訂日</label><input id="saleOrderDate" type="date"></div><div class="field"><label>撥款日</label><input id="saleFundingDate" type="date"></div><div class="field"><label>交車日</label><input id="saleDeliveryDate" type="date"></div>
     <div class="sales-form-section">售價與收款</div>
     <div class="sales-formula-note"><b>銷售總價公式：</b>訂金＋補定合計＋銀撥＋尾款－超貸找錢－前車結清＋前車收購。補定可依實際需要新增多筆。</div>
@@ -634,7 +638,13 @@
 
 
   <div id="inventoryModal" class="modal"><div class="modal-box employee-modal-box"><div class="modal-head"><h3 id="inventoryModalTitle" style="margin:0">新增盤調紀錄</h3><button class="btn btn-light" onclick="closeInventoryModal()">關閉</button></div><div class="modal-body"><div class="form-grid">
-    <div class="inventory-form-note">所有車輛先在車輛進出庫入庫。此單只用於庫存車盤出／調出；確認才出庫並認列盤調損益。舊版調入單保留原始紀錄，須人工核對。</div><div class="field span-2"><label>選擇尚在庫車輛 *</label><select id="inventoryVehicleId" onchange="onInventoryVehicleChange()"></select></div><div class="field"><label>盤出／調出對象 *</label><input id="inventoryCounterparty" placeholder="車行或結算對象"></div>
+    <div class="inventory-form-note">所有車輛先在車輛進出庫入庫。此單只用於庫存車盤出／調出；確認才出庫並認列盤調損益。舊版調入單保留原始紀錄，須人工核對。</div><div class="field span-2"><label for="inventoryVehicleQuery">選擇尚在庫車輛 *</label>
+      <select id="inventoryVehicleId" onchange="onInventoryVehicleChange()" hidden></select>
+      <div class="sale-picker-input-wrap"><input class="sale-picker-query" id="inventoryVehicleQuery" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="inventoryVehicleResults" aria-required="true" autocomplete="off" spellcheck="false" data-search-hint="輸入新舊車牌搜尋" placeholder="輸入新舊車牌或選擇在庫車輛"></div>
+      <div class="sale-picker-popup" id="inventoryVehiclePopup" hidden>
+        <div class="sale-picker-list" id="inventoryVehicleResults" role="listbox" aria-label="尚在庫車輛"></div>
+        <div class="sale-picker-empty" role="status" hidden>查無符合的庫存車輛</div>
+      </div></div><div class="field"><label>盤出／調出對象 *</label><input id="inventoryCounterparty" placeholder="車行或結算對象"></div>
     <div class="field"><label>盤調單號</label><input id="inventoryNo" class="readonly-box" readonly></div><div class="field"><label>盤出／調出日期 *</label><input id="inventoryDate" type="date"></div><div class="field"><label>付款方式</label><select id="inventoryPaymentMethod"><option>現金</option><option>匯款</option><option>支票</option><option>刷卡</option><option>其他</option></select></div>
     <div class="field"><label>年份</label><input id="inventoryYear" type="number" placeholder="例如 2014"></div><div class="field"><label>廠牌 *</label><select id="inventoryBrand" onchange="updateInventoryModelOptions()"></select></div><div class="field"><label>車款 *</label><select id="inventoryModel"></select></div>
     <div class="field"><label>車牌</label><input id="inventoryPlate" placeholder="例如 CBL-7557"></div><div class="field"><label>新車牌</label><input id="inventoryNewPlate"></div><div class="field"><label>顏色</label><input id="inventoryColor" placeholder="例如 黑"></div>
@@ -1065,12 +1075,19 @@ try{const j=JSON.parse(localStorage.getItem('weiyuCostCorrectionCommitted')||'nu
     function initRocBirthSelectors(prefix){
       const month=document.getElementById(prefix+'Month'),day=document.getElementById(prefix+'Day');
       if(!month||!day)return;
-      month.innerHTML='<option value="">月</option>'+Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
-      day.innerHTML='<option value="">日</option>'+Array.from({length:31},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
+      for(const [field,count,placeholder] of [[month,12,'月'],[day,31,'日']]){
+        const target=field.list||field;
+        const emptyOption=field.list?'':`<option value="">${placeholder}</option>`;
+        target.innerHTML=emptyOption+Array.from({length:count},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
+      }
     }
     function rocPartsToIso(prefix){
-      const y=Number(document.getElementById(prefix+'RocYear')?.value||0),m=Number(document.getElementById(prefix+'Month')?.value||0),d=Number(document.getElementById(prefix+'Day')?.value||0);
-      if(!y&&!m&&!d)return '';
+      const fields=['RocYear','Month','Day'].map(part=>document.getElementById(prefix+part));
+      const values=fields.map(field=>field?.value.trim().normalize('NFKC')||'');
+      const [y,m,d]=values.map(Number);
+      const typedFields=fields[0]?.type==='text';
+      if(typedFields&&(values.some(value=>value&&!/^\d+$/.test(value))||y>200))return null;
+      if(!y&&!m&&!d)return typedFields&&values.some(Boolean)?null:'';
       if(!y||!m||!d)return null;
       const ad=y+1911,date=new Date(ad,m-1,d);
       if(date.getFullYear()!==ad||date.getMonth()!==m-1||date.getDate()!==d)return null;
@@ -1149,7 +1166,7 @@ try{const j=JSON.parse(localStorage.getItem('weiyuCostCorrectionCommitted')||'nu
     }
     function selectCostVehicle(id){selectedCostVehicleId=id;renderCostManagement()}
     function renderCostSummary(v=getSelectedCostVehicle()){const el=document.getElementById('costSummaryGrid');if(!el)return;const entries=v?.costEntries||[];const extra=entries.reduce((s,e)=>s+Number(e.amount||0),0);el.innerHTML=`<div class="card cost-summary-card"><small>目前車輛</small><strong>${v?escapeHtml(v.plate):'尚無車輛'}</strong></div><div class="card cost-summary-card"><small>採購價</small><strong>${money(v?.purchase||0)}</strong></div><div class="card cost-summary-card"><small>追加成本</small><strong>${money(extra)}</strong></div><div class="card cost-summary-card total"><small>連動總成本</small><strong>${money(v?.total||0)}</strong></div>`}
-    function renderCostContent(index,list,v){renderCostVehicleOptions(index,list,v);renderCostSummary(v);const header=document.getElementById('costVehicleHeader'),tbody=document.getElementById('costRows'),compare=document.getElementById('costCompareGrid');if(!header||!tbody||!compare)return;if(!v){header.innerHTML=costSearchQuery()?'<div><h3>沒有符合搜尋條件的車輛</h3><p>請調整或清空搜尋條件。</p></div>':'<div><h3>尚無車輛資料</h3><p>請先到「車輛進出庫」新增車輛。</p></div>';tbody.innerHTML='<tr><td colspan="7" class="cost-empty">尚無可管理的車輛</td></tr>';compare.innerHTML='<div class="cost-empty">尚無車輛可供比較</div>';updateCostBatchSelectedCount();return}selectedCostVehicleId=v.id;document.getElementById('costVehicleSelect').value=v.id;header.innerHTML=`<div><h3>${escapeHtml(v.plate)}｜${escapeHtml(v.brand)} ${escapeHtml(v.model)}</h3><p>案件編號 ${escapeHtml(v.caseNo)}・入庫日 ${escapeHtml(v.stockDate||'－')}・目前狀態 ${escapeHtml(v.status)}</p></div><div><b class="total-cost">總成本 ${money(v.total||0)}</b></div>`;const q=(document.getElementById('costSearch')?.value||'').trim().toLowerCase();const entries=(v.costEntries||[]).filter(e=>costScope==='history'||!q||costPlateMatches(v,q)||costEntryMatches(e,q)).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));tbody.innerHTML=entries.length?entries.map(e=>`<tr><td>${escapeHtml(e.date||'－')}</td><td><b>${escapeHtml(e.category||'其他')}</b></td><td>${escapeHtml(e.vendor||'－')}</td><td class="money total-cost">${money(e.amount||0)}</td><td>${escapeHtml(e.payment||'－')}</td><td class="cost-note">${escapeHtml(e.note||'－')}</td><td><div class="action-group"><button class="btn btn-sm btn-light" onclick="editCostEntry('${e.id}')">編輯</button><button class="btn btn-sm btn-danger" onclick="deleteCostEntry('${e.id}')">刪除</button></div></td></tr>`).join(''):'<tr><td colspan="7" class="cost-empty">此車目前沒有成本明細</td></tr>';const max=vehicles.reduce((scale,x)=>Math.max(scale,Number(x.total||0)),1);compare.innerHTML=list.map(x=>{const extra=(x.costEntries||[]).reduce((s,e)=>s+Number(e.amount||0),0);return `<div class="card compare-card"><div class="compare-card-head"><h4>${escapeHtml(x.plate)}｜${escapeHtml(x.brand)} ${escapeHtml(x.model)}</h4><label><input class="cost-select" type="checkbox" ${selectedCostVehicleIds.has(x.id)?'checked':''} onchange="toggleCostVehicleSelection('${x.id}',this.checked)">批量下載</label></div><div class="quick-item"><small>採購價</small><b>${money(x.purchase||0)}</b></div><div class="quick-item"><small>追加成本</small><b>${money(extra)}</b></div><div class="quick-item"><small>總成本</small><b class="total-cost">${money(x.total||0)}</b></div><div class="compare-bar"><span style="width:${Math.max(2,(Number(x.total||0)/max)*100)}%"></span></div></div>`}).join('');updateCostBatchSelectedCount()}
+    function renderCostContent(index,list,v){renderCostVehicleOptions(index,list,v);renderCostSummary(v);const header=document.getElementById('costVehicleHeader'),tbody=document.getElementById('costRows'),compare=document.getElementById('costCompareGrid');if(!header||!tbody||!compare)return;if(!v){header.innerHTML=costSearchQuery()?'<div><h3>沒有符合搜尋條件的車輛</h3><p>請調整或清空搜尋條件。</p></div>':'<div><h3>尚無車輛資料</h3><p>請先到「車輛進出庫」新增車輛。</p></div>';tbody.innerHTML='<tr><td colspan="7" class="cost-empty">尚無可管理的車輛</td></tr>';compare.innerHTML='<div class="cost-empty">尚無車輛可供比較</div>';updateCostBatchSelectedCount();return}selectedCostVehicleId=v.id;document.getElementById('costVehicleSelect').value=v.id;header.innerHTML=`<div><h3>${escapeHtml(v.plate)}｜${escapeHtml(v.brand)} ${escapeHtml(v.model)}</h3><p>案件編號 ${escapeHtml(v.caseNo)}・入庫日 ${escapeHtml(v.stockDate||'－')}・目前狀態 ${escapeHtml(v.status)}</p></div><div><b class="total-cost">總成本 ${money(v.total||0)}</b></div>`;const q=(document.getElementById('costSearch')?.value||'').trim().toLowerCase();const entries=sortCostEntriesByDate((v.costEntries||[]).filter(e=>costScope==='history'||!q||costPlateMatches(v,q)||costEntryMatches(e,q)));tbody.innerHTML=entries.length?entries.map(e=>`<tr><td>${escapeHtml(e.date||'－')}</td><td><b>${escapeHtml(e.category||'其他')}</b></td><td>${escapeHtml(e.vendor||'－')}</td><td class="money total-cost">${money(e.amount||0)}</td><td>${escapeHtml(e.payment||'－')}</td><td class="cost-note">${escapeHtml(e.note||'－')}</td><td><div class="action-group"><button class="btn btn-sm btn-light" onclick="editCostEntry('${e.id}')">編輯</button><button class="btn btn-sm btn-danger" onclick="deleteCostEntry('${e.id}')">刪除</button></div></td></tr>`).join(''):'<tr><td colspan="7" class="cost-empty">此車目前沒有成本明細</td></tr>';const max=vehicles.reduce((scale,x)=>Math.max(scale,Number(x.total||0)),1);compare.innerHTML=list.map(x=>{const extra=(x.costEntries||[]).reduce((s,e)=>s+Number(e.amount||0),0);return `<div class="card compare-card"><div class="compare-card-head"><h4>${escapeHtml(x.plate)}｜${escapeHtml(x.brand)} ${escapeHtml(x.model)}</h4><label><input class="cost-select" type="checkbox" ${selectedCostVehicleIds.has(x.id)?'checked':''} onchange="toggleCostVehicleSelection('${x.id}',this.checked)">批量下載</label></div><div class="quick-item"><small>採購價</small><b>${money(x.purchase||0)}</b></div><div class="quick-item"><small>追加成本</small><b>${money(extra)}</b></div><div class="quick-item"><small>總成本</small><b class="total-cost">${money(x.total||0)}</b></div><div class="compare-bar"><span style="width:${Math.max(2,(Number(x.total||0)/max)*100)}%"></span></div></div>`}).join('');updateCostBatchSelectedCount()}
     function renderCostCategoryOptions(){const dl=document.getElementById('costCategoryList');if(dl)dl.innerHTML=costCategories.map(c=>`<option value="${escapeHtml(c)}"></option>`).join('')}
     function normalizeCostDate(value){
       const text=String(value).trim().normalize('NFKC').replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3');
@@ -1160,6 +1177,16 @@ try{const j=JSON.parse(localStorage.getItem('weiyuCostCorrectionCommitted')||'nu
       date.setUTCFullYear(Number(year),Number(month)-1,Number(day));
       if(Number(year)<1||date.getUTCFullYear()!==Number(year)||date.getUTCMonth()+1!==Number(month)||date.getUTCDate()!==Number(day))return null;
       return year+'-'+month.padStart(2,'0')+'-'+day.padStart(2,'0');
+    }
+    function sortCostEntriesByDate(entries){
+      return entries.map(entry=>({entry,date:normalizeCostDate(entry.date)}))
+        .sort((a,b)=>{
+          if(a.date&&b.date)return a.date.localeCompare(b.date);
+          if(a.date)return -1;
+          if(b.date)return 1;
+          return 0;
+        })
+        .map(({entry})=>entry);
     }
     function setCostDateError(message=''){
       const input=document.getElementById('costDate'),error=document.getElementById('costDateError');
@@ -2587,7 +2614,7 @@ try{const j=JSON.parse(localStorage.getItem('weiyuCostCorrectionCommitted')||'nu
     // 禁止 ESC 直接關閉；頁面重新整理或關閉分頁時也提醒未儲存資料。
     document.addEventListener('keydown',event=>{
       if(event.key==='Escape'&&document.querySelector('.modal.open')){
-        if(event.isComposing||event.keyCode===229||event.target.closest?.('.erp-date-control,.cost-date-controls')||event.target.matches('#salesModal .sale-picker-query[aria-expanded="true"]'))return;
+        if(event.isComposing||event.keyCode===229||event.target.closest?.('.erp-date-control,.cost-date-controls')||event.target.matches('.sale-picker-query[aria-expanded="true"]'))return;
         event.preventDefault();
         event.stopPropagation();
       }
@@ -2705,7 +2732,11 @@ try{const j=JSON.parse(localStorage.getItem('weiyuCostCorrectionCommitted')||'nu
     function inventoryPickOptions(selected=''){
       const sel=document.getElementById('inventoryVehicleId');if(!sel)return;
       const list=vehicles.filter(v=>v.id===selected||(!['已售出','已盤出'].includes(v.status)&&!completedSaleFor(v.id)&&!confirmedOutboundFor(v.id)));
-      sel.innerHTML='<option value="">請選擇尚在庫車輛</option>'+list.map(v=>`<option value="${escapeHtml(v.id)}">${escapeHtml(v.plate||'')}｜${escapeHtml(v.year||'')} ${escapeHtml(v.brand||'')} ${escapeHtml(v.model||'')}｜實際成本 ${money(inventoryCost(v))}</option>`).join('');sel.value=selected||'';
+      sel.innerHTML='<option value="">輸入新舊車牌或選擇在庫車輛</option>'+list.map(v=>{
+        const plates=[v.plate,v.newPlate].filter(Boolean);
+        return `<option value="${escapeHtml(v.id)}" data-search-text="${escapeHtml(plates.join('|'))}">${escapeHtml(plates.join(' → '))}｜${escapeHtml(v.year||'')} ${escapeHtml(v.brand||'')} ${escapeHtml(v.model||'')}｜實際成本 ${money(inventoryCost(v))}</option>`;
+      }).join('');
+      sel.value=selected||'';
     }
     function onInventoryVehicleChange(){const v=saleVehicle(document.getElementById('inventoryVehicleId').value);if(!v)return;
       for(const [id,value] of Object.entries({inventoryYear:v.year,inventoryPlate:v.plate,inventoryNewPlate:v.newPlate,inventoryColor:v.color}))document.getElementById(id).value=value||'';
@@ -2722,6 +2753,7 @@ try{const j=JSON.parse(localStorage.getItem('weiyuCostCorrectionCommitted')||'nu
       document.querySelectorAll('#inventoryModal input,#inventoryModal select,#inventoryModal textarea').forEach(el=>{if(el.id!=='inventoryLinkStatus')el.disabled=!!legacy});
       document.getElementById('inventoryDeleteBtn').style.display=r&&!legacy?'block':'none';document.querySelector('#inventoryModal .modal-actions .btn-primary').style.display=legacy?'none':'';
       ['inventoryYear','inventoryBrand','inventoryModel','inventoryPlate','inventoryNewPlate','inventoryColor'].forEach(key=>{document.getElementById(key).disabled=true});
+      resetInventoryVehiclePicker();
       document.getElementById('inventoryModal').classList.add('open');
     };
     saveInventoryRecord=function(){if(!commitErpDates('inventoryModal'))return false;if(!integerInputs(['inventoryTotalCost']))return;const old=editingInventoryId?inventoryRecords.find(x=>x.id===editingInventoryId):null;if(old&&!isOutbound(old))return alert('舊版調入紀錄保留唯讀，請在車輛進出庫核對庫存，再另建盤出／調出單。');
@@ -2741,7 +2773,7 @@ try{const j=JSON.parse(localStorage.getItem('weiyuCostCorrectionCommitted')||'nu
       if(r.status==='已確認'){r.corrections=[...(r.corrections||[]),{at:new Date().toISOString(),before:{...r,corrections:undefined},after:{status:'已作廢'}}];r.status='已作廢'}else inventoryRecords=inventoryRecords.filter(x=>x.id!==id);
       persistInventory();reconcileVehicleExit(r.vehicleId);renderInventoryRecords();renderVehicles();renderAccounting();return true;
     };
-    function startOutboundFromLegacy(id){const r=inventoryRecords.find(x=>x.id===id);if(!r||isOutbound(r))return;const v=linkedInventoryVehicle(r);if(!v)return alert('舊單未能確定對應車籍，請先人工核對車牌、案件編號與庫存，不能推測。');if(completedSaleFor(v.id))return alert('此車已由銷售單完成小賣，會列在月報上方，不需建立盤調出庫。');if(confirmedOutboundFor(v.id))return alert('此車已有盤調出庫。');openInventoryModal();document.getElementById('inventoryVehicleId').value=v.id;onInventoryVehicleChange();document.getElementById('inventoryNote').value=`參照舊版調入單 ${r.no||r.id}，經人工核對後另建出庫；原單保留。`}
+    function startOutboundFromLegacy(id){const r=inventoryRecords.find(x=>x.id===id);if(!r||isOutbound(r))return;const v=linkedInventoryVehicle(r);if(!v)return alert('舊單未能確定對應車籍，請先人工核對車牌、案件編號與庫存，不能推測。');if(completedSaleFor(v.id))return alert('此車已由銷售單完成小賣，會列在月報上方，不需建立盤調出庫。');if(confirmedOutboundFor(v.id))return alert('此車已有盤調出庫。');openInventoryModal();document.getElementById('inventoryVehicleId').value=v.id;onInventoryVehicleChange();resetInventoryVehiclePicker();document.getElementById('inventoryNote').value=`參照舊版調入單 ${r.no||r.id}，經人工核對後另建出庫；原單保留。`}
     inventoryLinkText=function(r){if(!isOutbound(r)){const v=linkedInventoryVehicle(r);return v?(completedSaleFor(v.id)?'舊版調入・已小賣（依銷售單）':'舊版調入・已關聯車籍（待核對）'):'舊版調入・待人工核對'}const v=saleVehicle(r.vehicleId);return v?`${v.plate}｜${r.status==='已確認'?'已出庫':'未出庫'}｜實際成本 ${money(r.stockCost)}`:'車籍已失聯・待核對'};
     renderInventoryKpis=function(list=inventoryRecords){const el=document.getElementById('inventoryKpis');if(!el)return;const done=list.filter(r=>isOutbound(r)&&r.status==='已確認');el.innerHTML=`<div class="card inventory-kpi"><small>盤調單數（含舊版）</small><strong>${list.length} 筆</strong></div><div class="card inventory-kpi"><small>已確認出庫</small><strong>${done.length} 台</strong></div><div class="card inventory-kpi positive"><small>盤調結算收入</small><strong>${money(done.reduce((s,r)=>s+Number(r.totalCost||0),0))}</strong></div><div class="card inventory-kpi"><small>舊版待核對</small><strong>${list.filter(r=>!isOutbound(r)).length} 筆</strong></div>`};
     renderInventoryRecords=function(){const body=document.getElementById('inventoryRows');if(!body)return;const list=filteredInventoryRecords();body.innerHTML=list.map((r,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(r.date||'－')}</td><td>${escapeHtml(r.paymentMethod||'－')}</td><td>${escapeHtml(r.year||'－')}</td><td>${escapeHtml(r.brand||'－')}</td><td>${escapeHtml(r.model||'－')}</td><td>${escapeHtml(r.plate||'－')}</td><td>${escapeHtml(r.newPlate||'－')}</td><td>${escapeHtml(r.color||'－')}</td><td class="money">${money(r.totalCost||0)}</td><td>${escapeHtml(r.purchaser||'－')}</td><td>${escapeHtml(isOutbound(r)?r.counterparty||r.adjustmentLabel||'－':'舊版調入')}</td><td>${escapeHtml(r.adjustmentPurchase||'－')}</td><td>${inventoryStatusTag(r.status)}</td><td>${escapeHtml(inventoryLinkText(r))}</td><td><button class="btn btn-light btn-sm" onclick="openInventoryModal('${escapeHtml(r.id)}')">${isOutbound(r)?'編輯':'核對'}</button>${isOutbound(r)?` <button class="btn btn-danger btn-sm" onclick="deleteInventory('${escapeHtml(r.id)}')">刪除</button>`:linkedInventoryVehicle(r)?` <button class="btn btn-light btn-sm" onclick="startOutboundFromLegacy('${escapeHtml(r.id)}')">核對後另建出庫</button>`:''}</td></tr>`).join('')||'<tr><td colspan="16" class="empty">尚無盤調紀錄</td></tr>';renderInventoryKpis(list)};
@@ -3484,11 +3516,11 @@ function saleSyncContestField(){
  document.getElementById('saleContestCorrection').style.display=costExited(v)?'':'none';
  document.getElementById('saleContestHelp').textContent=costExited(v)?'已結算成本保留原值；請使用成本結算更正。':contestEntries(v).length>1?'存在多筆競賽成本，請至車輛成本逐筆處理。':'與車輛成本共用同一筆「競賽彩金」；不重複加入。';
 }
-function setupSalePicker(kind, normalize){
- const select=document.getElementById('sale'+kind+'Id');
- const input=document.getElementById('sale'+kind+'Query');
- const popup=document.getElementById('sale'+kind+'Popup');
- const list=document.getElementById('sale'+kind+'Results');
+function setupFormPicker(prefix, normalize, {selectSingleMatch=false}={}){
+ const select=document.getElementById(prefix+'Id');
+ const input=document.getElementById(prefix+'Query');
+ const popup=document.getElementById(prefix+'Popup');
+ const list=document.getElementById(prefix+'Results');
  const empty=popup.querySelector('.sale-picker-empty');
  let activeIndex=-1;
 
@@ -3522,7 +3554,7 @@ function setupSalePicker(kind, normalize){
   list.scrollTop=0;
  }
  function open(){
-  if(!popup.hidden)return;
+  if(input.disabled||!popup.hidden)return;
   input.value='';
   input.placeholder=input.dataset.searchHint;
   popup.hidden=false;
@@ -3565,7 +3597,8 @@ function setupSalePicker(kind, normalize){
    setActive(activeIndex<0?(step===1?0:count-1):(activeIndex+step+count)%count);
   }else if(!popup.hidden&&event.key==='Enter'){
    event.preventDefault();
-   if(activeIndex>=0)choose(list.children[activeIndex]);
+   const option=list.children[activeIndex]||(selectSingleMatch&&list.children.length===1?list.firstElementChild:null);
+   if(option)choose(option);
   }else if(!popup.hidden&&event.key==='Escape'){
    event.preventDefault();
    close();
@@ -3577,8 +3610,9 @@ function setupSalePicker(kind, normalize){
  input.addEventListener('compositionstart',open);
  return close;
 }
-const resetSaleVehiclePicker=setupSalePicker('Vehicle',normalizeSalePlateSearch);
-const resetSaleEmployeePicker=setupSalePicker('Employee',text=>text.trim());
+const resetSaleVehiclePicker=setupFormPicker('saleVehicle',normalizeSalePlateSearch);
+const resetSaleEmployeePicker=setupFormPicker('saleEmployee',text=>text.trim());
+const resetInventoryVehiclePicker=setupFormPicker('inventoryVehicle',normalizeSalePlateSearch,{selectSingleMatch:true});
 // Compare against the opened form so legacy defaults do not become settlement changes.
 let initialSaleFormSignature=null;
 function saleFormSignature(){
@@ -3796,19 +3830,19 @@ async function opSaveInlineNature(kind,id,nature,button){
  async function run(task){try{return await task()}catch(e){console.error('直式 Excel 匯出失敗',e);alert('Excel 產生失敗：'+e.message)}}
  const ident=v=>[v.plate||'未填車牌',v.brand,v.model].filter(Boolean).join('　');
  const date=()=>new Date().toISOString().slice(0,10);
- function cost(w,v,summary=true){
+ function cost(w,v,summary=true,detailEntries=v.costEntries||[]){
   const entries=v.costEntries||[],extra=entries.reduce((n,e)=>n+Number(e.amount||0),0);
   if(summary){band(w,'車輛資料與成本摘要');[['案件編號',v.caseNo],['車牌',v.plate],['廠牌／車款',`${v.brand||''} ${v.model||''}`],['採購價',Number(v.purchase||0)],['追加成本合計',extra],['車輛總成本',Number(v.total||0)]].forEach(([k,val])=>pair(w,k,val,/合計|總成本/.test(k)));}
   band(w,'成本明細');table(w,['日期','成本項目／分類','內容／廠商','付款方式','備註','金額'],true);
-  entries.forEach(e=>table(w,[e.date,e.category,e.vendor,e.payment,e.note,Number(e.amount||0)]));
-  if(!entries.length)pair(w,'成本明細','尚無成本明細');
+  detailEntries.forEach(e=>table(w,[e.date,e.category,e.vendor,e.payment,e.note,Number(e.amount||0)]));
+  if(!detailEntries.length)pair(w,'成本明細','尚無成本明細');
   band(w,'成本分類小計');const groups=new Map();entries.forEach(e=>{const k=String(e.category||'未分類');groups.set(k,(groups.get(k)||0)+Number(e.amount||0))});groups.forEach((n,k)=>pair(w,k,n));
   pair(w,'追加成本合計',extra,true);pair(w,'採購價',Number(v.purchase||0));pair(w,'車輛總成本',Number(v.total||0),true);
   // Preserve every existing joint funding field without an eight-column landscape table.
   const rows=jointCostRows(v);if(rows.length){band(w,rows[0][0]);const h=rows.findIndex(r=>r[0]==='項目');rows.slice(1,h).forEach(r=>pair(w,r[0],r[1]));rows.slice(h+1).forEach(r=>{band(w,'成本付款核對：'+r[0]);rows[h].slice(1).forEach((label,i)=>pair(w,label,r[i+1]))})}
  }
  function index(b,items,title){const w=sheet(b,'索引',title,`共 ${items.length} 筆　匯出日期 ${date()}`);band(w,'車輛索引');items.forEach(({v,name},i)=>{const r=pair(w,`${i+1}　${v.plate||'未填車牌'}`,{text:ident(v),hyperlink:`#'${name.replace(/'/g,"''")}'!A1`});r.getCell(3).font={name:'Microsoft JhengHei',size:11,color:{argb:'FF255B80'},underline:true}});return w;}
- downloadCostExcel=async function(){return run(async()=>{const v=getSelectedCostVehicle();if(!v)return alert('請先選擇車輛。');const b=book(),w=sheet(b,'車輛成本明細','車輛成本明細表',ident(v));cost(w,v);await save(b,`車輛成本明細_${v.plate}_${date()}.xlsx`)})};
+ downloadCostExcel=async function(){return run(async()=>{const v=getSelectedCostVehicle();if(!v)return alert('請先選擇車輛。');const b=book(),w=sheet(b,'車輛成本明細','車輛成本明細表',ident(v));cost(w,v,true,sortCostEntriesByDate(v.costEntries||[]));await save(b,`車輛成本明細_${v.plate}_${date()}.xlsx`)})};
  downloadSelectedExcel=async function(){return run(async()=>{const list=vehicles.filter(v=>selectedVehicleIds.has(v.id));if(!list.length)return alert('請先勾選要下載的資料。');const b=book(),used=new Set(['索引']),items=list.map(v=>({v,name:integratedSheetName(v.plate||v.caseNo||'車輛',used)}));index(b,items,'車輛進出庫資料');items.forEach(({v,name})=>{const w=sheet(b,name,'車輛進出庫資料',ident(v));band(w,'車籍、成本與出入庫紀錄');vehicleReportRows(v).forEach(([k,val])=>pair(w,k,val,/總成本/.test(k)))});await save(b,`車輛進出庫資料_${date()}.xlsx`)})};
  downloadSalesWithCostsExcel=async function(){const pairs=integratedExportData();if(!pairs)return;return integratedExportBusy('salesCostExcelButton',async()=>{
   const b=book(),used=new Set(['索引']),items=pairs.map(p=>({...p,v:p.vehicle,name:integratedSheetName(p.vehicle.plate||p.vehicle.caseNo||'車輛',used)})),iw=index(b,items,'銷售與收款（含成本明細）');
@@ -4019,7 +4053,7 @@ function commitErpDates(modalId){
 // Recover only physical keypad digits when the browser reports a non-digit with Num Lock on.
 document.addEventListener('keydown',event=>{
   const field=event.target;
-  if(event.defaultPrevented||event.isComposing||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||!field.matches?.('input[type="number"],.erp-date-entry,#costDate')||field.readOnly||field.disabled)return;
+  if(event.defaultPrevented||event.isComposing||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||!field.matches?.('input[type="number"],input[inputmode="numeric"],#inventoryVehicleQuery')||field.readOnly||field.disabled)return;
   const match=/^Numpad([0-9])$/.exec(event.code);
   if(!match||/^[0-9]$/.test(event.key)||!event.getModifierState('NumLock'))return;
   const digit=match[1];
